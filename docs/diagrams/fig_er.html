@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1120px; height: 760px; position: relative; background: #fff;
+         font-family: "PingFang SC", "Hiragino Sans GB", sans-serif; color: #14213D; }
+  svg { position: absolute; inset: 0; }
+
+  .tb {
+    position: absolute; border-radius: 9px; border: 1.4px solid #B9CDF0;
+    background: #fff; box-shadow: 0 1px 0 rgba(20,33,61,.04); overflow: hidden;
+  }
+  .tb .hd {
+    padding: 7px 12px; font-size: 13.5px; font-weight: 700; color: #fff;
+    background: linear-gradient(100deg, #1D4ED8, #3B82F6);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .tb .hd span { font-size: 10.5px; font-weight: 400; opacity: .85; }
+  .tb .cols { padding: 6px 0; }
+  .tb .c {
+    display: flex; justify-content: space-between; gap: 8px;
+    padding: 2.5px 12px; font-size: 11.4px; color: #334155;
+  }
+  .tb .c em { font-style: normal; color: #8494AB; font-size: 10.4px; white-space: nowrap; }
+  .tb .c.pk { color: #1D4ED8; font-weight: 600; }
+  .tb .c.fk { color: #0F766E; }
+  .tb.dim .hd { background: linear-gradient(100deg, #0F766E, #14B8A6); }
+  .tb.fact { border-color: #93B4F5; border-width: 1.8px; }
+  .tb.fact .hd { background: linear-gradient(100deg, #0B2C6B, #1D4ED8); }
+  .tb.view { border-style: dashed; border-color: #B7C3D6; background: #FAFBFD; }
+  .tb.view .hd { background: #E3E9F3; color: #475569; }
+  .tb.view .hd span { color: #7A869A; }
+  .tag {
+    position: absolute; font-size: 10.5px; color: #64748B; background: #fff;
+    padding: 1px 6px; border: 1px solid #E2E8F0; border-radius: 20px;
+  }
+</style></head>
+<body>
+<svg width="1120" height="760">
+  <defs>
+    <marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7C93B8"/>
+    </marker>
+  </defs>
+  <g stroke="#7C93B8" stroke-width="1.4" fill="none" marker-end="url(#e)">
+    <path d="M300 200 H396"/>
+    <path d="M300 470 C 350 470, 350 400, 396 400"/>
+    <path d="M800 170 C 760 170, 760 210, 704 210"/>
+    <path d="M550 448 V 496"/>
+  </g>
+  <g stroke="#B7C3D6" stroke-width="1.3" fill="none" stroke-dasharray="5 4">
+    <path d="M550 588 V 606"/>
+  </g>
+</svg>
+
+<!-- 用户维度 -->
+<div class="tb dim" style="left:60px; top:60px; width:240px;">
+  <div class="hd">users<span>用户维度 · 15.0 万</span></div>
+  <div class="cols">
+    <div class="c pk"><b>user_id</b><em>PK</em></div>
+    <div class="c"><span>register_date</span><em>注册日期</em></div>
+    <div class="c"><span>gender / age</span><em>性别年龄</em></div>
+    <div class="c"><span>age_group</span><em>年龄段</em></div>
+    <div class="c"><span>province / city</span><em>地区</em></div>
+    <div class="c"><span>member_level</span><em>会员等级</em></div>
+    <div class="c"><span>source_channel</span><em>获客来源</em></div>
+  </div>
+</div>
+
+<!-- 商品维度 -->
+<div class="tb dim" style="left:60px; top:360px; width:240px;">
+  <div class="hd">products<span>商品维度 · 2,000</span></div>
+  <div class="cols">
+    <div class="c pk"><b>product_id</b><em>PK</em></div>
+    <div class="c"><span>product_name</span><em>商品名称</em></div>
+    <div class="c"><span>category_l1 / l2</span><em>品类</em></div>
+    <div class="c"><span>brand</span><em>品牌</em></div>
+    <div class="c"><span>list_price / cost</span><em>标价 / 成本</em></div>
+    <div class="c"><span>launch_date / is_new</span><em>上架</em></div>
+  </div>
+</div>
+
+<!-- 订单事实表 -->
+<div class="tb fact" style="left:400px; top:120px; width:304px;">
+  <div class="hd">orders<span>订单事实表 · 139.5 万</span></div>
+  <div class="cols">
+    <div class="c pk"><b>order_id</b><em>PK</em></div>
+    <div class="c fk"><span>user_id</span><em>FK → users</em></div>
+    <div class="c fk"><span>product_id</span><em>FK → products</em></div>
+    <div class="c"><span>quantity / unit_price</span><em>件数 / 单价</em></div>
+    <div class="c"><span>discount_amount</span><em>优惠金额</em></div>
+    <div class="c"><span>amount</span><em>实付金额</em></div>
+    <div class="c"><span>order_time / order_date</span><em>下单时间</em></div>
+    <div class="c"><span>pay_time / pay_date</span><em>支付时间</em></div>
+    <div class="c"><span>status</span><em>已完成/已退款/已取消</em></div>
+    <div class="c"><span>channel</span><em>渠道</em></div>
+    <div class="c"><span>province / city</span><em>收货地</em></div>
+    <div class="c"><span>coupon_used / is_first_order</span><em>标签</em></div>
+  </div>
+</div>
+
+<!-- 退款 -->
+<div class="tb dim" style="left:800px; top:60px; width:260px;">
+  <div class="hd" style="background:linear-gradient(100deg,#9A3412,#EA580C)">refunds<span>退款 · 5.2 万</span></div>
+  <div class="cols">
+    <div class="c pk"><b>refund_id</b><em>PK</em></div>
+    <div class="c fk"><span>order_id</span><em>FK → orders</em></div>
+    <div class="c"><span>refund_amount</span><em>退款金额</em></div>
+    <div class="c"><span>reason</span><em>退款原因</em></div>
+    <div class="c"><span>apply_time</span><em>申请时间</em></div>
+    <div class="c"><span>audit_status</span><em>审核状态</em></div>
+  </div>
+</div>
+
+<!-- 流量 -->
+<div class="tb dim" style="left:800px; top:330px; width:260px;">
+  <div class="hd" style="background:linear-gradient(100deg,#6D28D9,#8B5CF6)">traffic_daily<span>渠道日流量 · 1,830</span></div>
+  <div class="cols">
+    <div class="c pk"><b>stat_date + channel</b><em>联合主键</em></div>
+    <div class="c"><span>pv / uv / new_uv</span><em>流量</em></div>
+    <div class="c"><span>order_cnt</span><em>成交单数</em></div>
+    <div class="c"><span>gmv</span><em>成交额</em></div>
+    <div class="c"><span>conversion_rate</span><em>转化率</em></div>
+  </div>
+</div>
+
+<!-- 活动 -->
+<div class="tb dim" style="left:800px; top:545px; width:260px;">
+  <div class="hd" style="background:linear-gradient(100deg,#BE123C,#FB7185)">campaigns<span>营销活动 · 12</span></div>
+  <div class="cols">
+    <div class="c pk"><b>campaign_id</b><em>PK</em></div>
+    <div class="c"><span>campaign_name</span><em>活动名称</em></div>
+    <div class="c"><span>start_date / end_date</span><em>起止日期</em></div>
+    <div class="c"><span>level / budget</span><em>级别 / 预算</em></div>
+    <div class="c"><span>gmv_increment</span><em>增量成交额</em></div>
+  </div>
+</div>
+
+<!-- 视图 -->
+<div class="tb view" style="left:400px; top:496px; width:304px; height:92px;">
+  <div class="hd">v_sales<span>销售宽表视图</span></div>
+  <div class="cols">
+    <div class="c"><span>orders ⟕ products ⟕ users</span><em>三表关联</em></div>
+    <div class="c"><span>订单字段 + 品类 / 品牌 / 成本 / 会员</span><em>宽表</em></div>
+  </div>
+</div>
+
+<div class="tb view" style="left:400px; top:606px; width:304px; height:92px;">
+  <div class="hd">v_daily · 平台日汇总视图<span>按日聚合</span></div>
+  <div class="cols">
+    <div class="c"><span>stat_date / ym / weekday_cn</span><em>日期维度</em></div>
+    <div class="c"><span>paid_orders / gmv / buyers / units</span><em>指标</em></div>
+  </div>
+</div>
+
+<div class="tag" style="left:318px; top:178px">1 : N</div>
+<div class="tag" style="left:746px; top:150px">N : 1</div>
+</body></html>

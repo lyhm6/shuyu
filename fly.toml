@@ -1,0 +1,29 @@
+# Fly.io 配置：先 `fly launch --no-deploy` 再 `fly volumes create shuyu_data --size 1`
+app = "shuyu-agent"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  SHUYU_HOST = "0.0.0.0"
+  SHUYU_PORT = "8080"
+  PORT = "8080"
+  SHUYU_LLM_BASE_URL = "https://api.deepseek.com/v1"
+  SHUYU_LLM_MODEL = "deepseek-chat"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+[mounts]
+  source = "shuyu_data"
+  destination = "/app/datasets"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

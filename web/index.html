@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数语 ShuYu · 自然语言数据分析智能体</title>
+<meta name="description" content="用中文提问，直接查库出图——基于大模型与 DuckDB 的数据分析智能体">
+<link rel="stylesheet" href="/static/style.css?v=19">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230B0D10'/><path d='M30 64V44M50 64V32M70 64V52' stroke='white' stroke-width='9' stroke-linecap='round'/></svg>">
+</head>
+<body>
+<div class="intro" id="intro">
+  <canvas id="intro-canvas"></canvas>
+  <div class="intro-texture"></div>
+
+  <div class="intro-top">
+    <span>SHUYU · DATA AGENT</span>
+    <span>2026 / 大数据导论</span>
+  </div>
+
+  <div class="intro-sign">
+    <div class="sign-line"><i></i><span>DESIGNED BY</span><i></i></div>
+    <div class="sign-name">席润钊</div>
+    <div class="sign-role">设计 · 开发</div>
+  </div>
+
+  <div class="intro-bottom">
+    <div class="intro-meter"><i id="intro-bar"></i></div>
+    <div class="intro-line">
+      <span id="intro-status">连接数据仓</span>
+      <span id="intro-pct">0%</span>
+    </div>
+  </div>
+</div>
+
+<div class="offline" id="offline">
+  <span class="dot-red"></span>
+  <div class="offline-txt">
+    <b>无法连接后端服务</b>
+    <span id="offline-detail">页面本身已加载，但接口请求失败。请确认服务是否在运行。</span>
+  </div>
+  <button class="offline-btn" id="offline-retry">重试</button>
+  <button class="offline-x" id="offline-close" title="关闭">×</button>
+</div>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round">
+          <path d="M6 18V11"/><path d="M12 18V6"/><path d="M18 18V14"/>
+        </svg>
+      </div>
+      <div class="brand-name">数语<span>SHUYU</span></div>
+    </div>
+
+    <div class="header-meta">
+      <div class="ds-wrap">
+        <button class="ctl" id="pill-dataset" title="切换 / 上传数据源">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-6"/>
+            <path d="M4.5 11.5v6c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-6"/>
+          </svg>
+          <span id="ds-name">云途商城</span>
+          <span class="sep-dot"></span>
+          <span id="row-count" class="num">—</span>
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" style="opacity:.45"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="ds-pop" id="ds-pop">
+          <div class="ds-pop-head">数据源</div>
+          <div class="ds-list" id="ds-list"></div>
+          <div class="ds-actions">
+            <button class="ds-upload" id="btn-upload">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0L7 9m5-5l5 5"/><path d="M4 20h16"/></svg>
+              上传 CSV / Excel
+            </button>
+            <input type="file" id="file-input" accept=".csv,.xlsx,.xls,.xlsm" hidden>
+          </div>
+          <div class="ds-actions" style="margin-top:0;padding-top:6px;border-top:0">
+            <button class="ds-upload" id="btn-schema" style="justify-content:flex-start;padding-left:8px">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+              查看表结构与字段说明
+            </button>
+          </div>
+          <div class="ds-tip">上传后自动剖析字段并生成该数据集的语义层，可直接用中文提问。</div>
+        </div>
+      </div>
+      <div class="ds-wrap">
+        <button class="ctl" id="pill-model" title="切换大模型">
+          <span class="dot"></span>
+          <span id="model-label">DeepSeek V3</span>
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" style="opacity:.45"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="ds-pop" id="model-pop" style="width:290px">
+          <div class="ds-pop-head">大模型</div>
+          <div class="ds-list" id="model-list"></div>
+          <div class="ds-tip">切换后立即生效；R1 会先推理再作答，稍慢但在复杂口径上更稳。</div>
+        </div>
+      </div>
+      <div class="meta-text" id="pill-range">2024 全年</div>
+    </div>
+
+    <div class="header-right">
+      <div class="status" title="所有查询均为只读，经过白名单校验">
+        <i></i>只读安全模式
+      </div>
+      <div class="divider-v"></div>
+      <a class="ctl ghost" href="/showcase" target="_blank" title="产品展示页">产品页 ↗</a>
+      <div class="hist-wrap">
+        <button class="ctl ghost" id="btn-history" title="最近提问">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>历史
+        </button>
+        <div class="hist-pop" id="hist-pop">
+          <div class="hist-head">最近提问<span id="hist-clear">清空</span></div>
+          <div class="hist-list" id="hist-list"></div>
+        </div>
+      </div>
+      <button class="ctl ghost" id="btn-reset" title="清空当前对话">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M9 6V4h6v2M7 6l1 14h8l1-14"/></svg>
+        新对话
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================== 左：对话 ============================== -->
+  <aside class="chat">
+    <div class="chat-head">
+      <span class="label">对话</span>
+      <span class="model-tag" id="model-tag">deepseek-chat</span>
+    </div>
+
+    <div class="chat-scroll" id="chat">
+      <div class="welcome" id="welcome">
+        <div class="eyebrow"><i></i>自然语言 · 数据智能体</div>
+        <h1>用一句话，<br>问出数据里的答案</h1>
+        <p class="sub">不用写 SQL。直接问「哪个品类卖得最好」，我会生成查询、跑出结果、画出图表，并解释原因。</p>
+
+        <div class="stats">
+          <div class="stat"><div class="n" data-k="gmv">—</div><div class="k">成交额</div></div>
+          <div class="stat"><div class="n" data-k="paid_orders">—</div><div class="k">有效订单</div></div>
+          <div class="stat"><div class="n" data-k="buyers">—</div><div class="k">购买用户</div></div>
+          <div class="stat"><div class="n" data-k="rows">—</div><div class="k">数据行数</div></div>
+        </div>
+
+        <div class="examples">
+          <div class="examples-head">试试这样问</div>
+          <div id="suggest-chips"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="effort-row">
+        <button class="effort-trigger" id="effort-trigger" title="切换推理强度">
+          <span class="bars"><i></i><i></i><i></i></span>
+          <span id="effort-label">标准</span>
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" style="opacity:.45"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="effort-pop" id="effort-pop">
+          <div class="ep-head">
+            <span class="ep-bolt">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+            </span>
+            <div class="ep-title">
+              <b id="ep-name">标准</b>
+              <span id="ep-model">DeepSeek V3 ›</span>
+            </div>
+            <button class="ep-reset" id="ep-reset" title="恢复默认">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v5h5"/></svg>
+            </button>
+          </div>
+          <div class="ep-slider" id="ep-slider">
+            <div class="ep-track">
+              <div class="ep-fill" id="ep-fill"></div>
+              <canvas id="ep-spark"></canvas>
+            </div>
+            <div class="ep-knob" id="ep-knob"></div>
+          </div>
+        </div>
+        <div class="effort-desc" id="effort-desc">平衡速度与精度</div>
+      </div>
+      <div class="input-wrap">
+        <textarea id="input" rows="1" placeholder="问点什么，比如：各渠道的转化率谁最高？"></textarea>
+        <button class="icon-btn" id="btn-mic" title="语音输入">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button class="send" id="btn-send" title="发送">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg>
+        </button>
+      </div>
+      <div class="hint">
+        <span><kbd>Enter</kbd> 发送 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 换行</span>
+        <span class="hint-right"><span id="hint-status">引擎就绪</span><i>·</i><span class="signer">设计 席润钊</span></span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================== 右：结果 ============================== -->
+  <section class="workspace">
+    <div class="ws-head">
+      <div class="ws-titles">
+        <div class="ws-title" id="ws-title">分析工作台</div>
+        <div class="ws-sub" id="ws-sub">查询、图表与执行轨迹</div>
+      </div>
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-pane="pane-chart">图表</div>
+        <div class="tab" data-pane="pane-table">数据</div>
+        <div class="tab" data-pane="pane-sql">SQL</div>
+        <div class="tab" data-pane="pane-trace">执行轨迹</div>
+      </div>
+      <div class="ws-actions">
+        <button class="ctl ghost" id="btn-copy-sql" disabled>复制 SQL</button>
+        <button class="ctl ghost" id="btn-csv" disabled>导出 CSV</button>
+        <button class="ctl ghost" id="btn-png" disabled>存为图片</button>
+        <button class="ctl ghost" id="btn-report" disabled>导出报告</button>
+      </div>
+    </div>
+
+    <div class="ws-body">
+      <!-- 图表 -->
+      <div class="pane active" id="pane-chart">
+        <div class="stage-rail" id="stage-rail">
+          <div class="sr-head"><span class="sr-pulse"></span>正在分析</div>
+          <div class="sr-item" data-k="理解问题"><i></i><div><b>理解问题</b><span>解析意图、时间范围与筛选条件</span></div></div>
+          <div class="sr-item" data-k="生成 SQL"><i></i><div><b>生成 SQL</b><span>检索语义层，编写并校验查询</span></div></div>
+          <div class="sr-item" data-k="执行查询"><i></i><div><b>执行查询</b><span>DuckDB 只读执行，返回结果集</span></div></div>
+          <div class="sr-item" data-k="撰写洞察"><i></i><div><b>撰写洞察</b><span>基于真实数字写出结论</span></div></div>
+        </div>
+
+        <div class="empty" id="chart-empty">
+          <div class="hero3d" id="hero3d"><canvas id="gl"></canvas></div>
+          <div class="hero-scrim"></div>
+          <div class="empty-inner">
+            <h3>还没有分析结果</h3>
+            <p>在左侧提出一个问题。智能体会把中文翻译成 SQL、在百万行数据上执行，再把结果画成图。</p>
+            <div class="empty-flow">
+            <span>提问</span><i></i><span>SQL</span><i></i><span>图</span><i></i><span>结论</span>
+          </div>
+          <div class="empty-chips">
+            <span>只读白名单</span><span>执行轨迹可查</span><span>任意 CSV / Excel</span>
+          </div>
+
+          <div class="fav-block" id="fav-block" style="display:none">
+            <div class="fav-head">常用问题</div>
+            <div class="fav-list" id="fav-list"></div>
+          </div>
+
+          <div class="empty-list">
+              <div class="cap-row"><span class="idx">01</span><span class="q">语义层锁定口径：GMV 只算已完成订单</span></div>
+              <div class="cap-row"><span class="idx">02</span><span class="q">安全网关：只读、单语句、表名白名单</span></div>
+              <div class="cap-row"><span class="idx">03</span><span class="q">执行轨迹全程可查：耗时、命中表、Token</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-meta" id="chart-meta" style="display:none"></div>
+        <div class="chart-wrap" id="chart-wrap" style="display:none"><div id="chart"></div></div>
+        <div class="kpi-grid" id="kpi-grid" style="display:none"></div>
+      </div>
+
+      <!-- 数据表 -->
+      <div class="pane" id="pane-table">
+        <div class="table-tools" id="table-tools"></div>
+        <div class="table-box" id="table-box"></div>
+      </div>
+
+      <!-- SQL -->
+      <div class="pane" id="pane-sql">
+        <pre class="sql" id="sql-box">-- 尚未生成 SQL</pre>
+      </div>
+
+      <!-- 轨迹 -->
+      <div class="pane" id="pane-trace">
+        <div class="trace" id="trace"></div>
+        <div id="trace-meta"></div>
+      </div>
+
+      <div class="running-bar" id="running">
+        <div class="spinner"></div>
+        <span id="running-text">正在分析…</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="drill" id="drill">
+  <div class="drill-name" id="drill-name">—</div>
+  <div class="drill-meta" id="drill-meta"></div>
+  <div class="drill-actions">
+    <button class="drill-btn" id="drill-go">下钻分析</button>
+    <button class="drill-x" id="drill-cancel">取消</button>
+  </div>
+</div>
+
+<div class="modal" id="schema-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="schema-title">表结构</div>
+        <div class="modal-sub" id="schema-sub"></div>
+      </div>
+      <button class="modal-x" id="schema-close">×</button>
+    </div>
+    <div class="modal-body" id="schema-body"></div>
+  </div>
+</div>
+
+<div class="kbd-modal" id="kbd-modal">
+  <div class="kbd-box">
+    <div class="kbd-head">键盘快捷键<button id="kbd-close">Esc</button></div>
+    <div class="kbd-grid">
+      <div><kbd>⌘</kbd><kbd>K</kbd><span>命令面板 / 直接提问</span></div>
+      <div><kbd>Enter</kbd><span>发送问题</span></div>
+      <div><kbd>Shift</kbd><kbd>Enter</kbd><span>换行</span></div>
+      <div><kbd>↑</kbd><kbd>↓</kbd><span>命令面板 / 滑杆选择</span></div>
+      <div><kbd>Esc</kbd><span>关闭所有浮层</span></div>
+      <div><kbd>?</kbd><span>打开这个面板</span></div>
+    </div>
+    <div class="kbd-foot">数语 · 设计 席润钊</div>
+  </div>
+</div>
+
+<div class="cmdk" id="cmdk">
+  <div class="cmdk-box">
+    <div class="cmdk-inputrow">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="cmdk-input" type="text" placeholder="输入问题直接提问，或搜索数据源 / 模型 / 强度 / 动作…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="cmdk-list" id="cmdk-list"></div>
+    <div class="cmdk-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 执行</span>
+      <span class="cmdk-brand">数语 · 命令面板</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/static/app.js?v=19"></script>
+</body>
+</html>

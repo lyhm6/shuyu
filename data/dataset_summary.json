@@ -1,0 +1,20 @@
+{
+  "tables": {
+    "users": 150000,
+    "products": 2000,
+    "orders": 1394958,
+    "refunds": 51800,
+    "traffic_daily": 1830,
+    "campaigns": 12
+  },
+  "total_rows": 1600600,
+  "gmv": 775770265.45,
+  "paid_orders": 1280171,
+  "buyers": 148255,
+  "aov": 605.99,
+  "refund_orders": 51800,
+  "refund_rate": 0.0389,
+  "date_min": "2024-01-01",
+  "date_max": "2024-12-31",
+  "db_size_mb": 45.0
+}

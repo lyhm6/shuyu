@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1120px; padding: 30px 34px 26px;
+    font-family: "PingFang SC", "Hiragino Sans GB", sans-serif;
+    background: #fff; color: #14213D;
+  }
+  .layer { display: grid; grid-template-columns: 108px 1fr; gap: 14px; align-items: stretch; }
+  .band {
+    border-radius: 12px; border: 1.4px solid; padding: 14px 16px; position: relative;
+  }
+  .label {
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    padding-left: 6px;
+  }
+  .label b { font-size: 17px; letter-spacing: .5px; }
+  .label span { font-size: 11.5px; color: #7A869A; letter-spacing: .3px; }
+  .items { display: grid; gap: 9px; }
+  .box {
+    border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.35;
+    background: #fff; border: 1.2px solid; display: flex; flex-direction: column; gap: 3px;
+    justify-content: center;
+  }
+  .box b { font-size: 14.5px; }
+  .box i { font-style: normal; font-size: 11px; color: #6B7891; }
+
+  .l1 .band { background: #F2F7FF; border-color: #BBD4FF; }
+  .l1 .box { border-color: #A9C8FF; }
+  .l1 .box b { color: #1D4ED8; }
+  .l1 .label b { color: #1D4ED8; }
+
+  .l2 .band { background: #F0F3FE; border-color: #C3CDF7; }
+  .l2 .box { border-color: #B4C2F2; }
+  .l2 .box b { color: #3730A3; }
+  .l2 .label b { color: #3730A3; }
+
+  .l3 .band { background: #EFFBF7; border-color: #AFE7D6; }
+  .l3 .box { border-color: #A5DFCD; }
+  .l3 .box b { color: #0F766E; }
+  .l3 .label b { color: #0F766E; }
+
+  .l4 .band { background: #F7F8FA; border-color: #D3D9E3; }
+  .l4 .box { border-color: #CBD2DD; background: #fff; }
+  .l4 .box b { color: #334155; }
+  .l4 .label b { color: #334155; }
+
+  .arrow { height: 26px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .arrow::before {
+    content: ""; position: absolute; left: 44px; top: 0; bottom: 7px; width: 1.6px;
+    background: #C3CBD8; 
+  }
+  .arrow::after {
+    content: ""; position: absolute; left: 38.5px; bottom: 0;
+    border-left: 7px solid transparent; border-right: 7px solid transparent;
+    border-top: 9px solid #C3CBD8;
+  }
+  .arrow span {
+    margin-left: 76px; font-size: 11.5px; color: #8B96A8; background: #fff;
+    padding: 2px 8px; border: 1px dashed #D8DEE8; border-radius: 20px;
+  }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g5 { grid-template-columns: repeat(5, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+</style></head>
+<body>
+
+<!-- 1 交互层 -->
+<div class="layer l1">
+  <div class="label"><b>交互层</b><span>Presentation</span></div>
+  <div class="band">
+    <div class="items g4">
+      <div class="box"><b>对话式提问</b><i>自然语言输入 / 语音识别</i></div>
+      <div class="box"><b>可视化画布</b><i>ECharts 折线·柱状·饼图</i></div>
+      <div class="box"><b>数据明细表</b><i>分页查看 / CSV 导出</i></div>
+      <div class="box"><b>过程可解释</b><i>SQL 与执行轨迹实时展示</i></div>
+    </div>
+  </div>
+</div>
+
+<div class="arrow"><span>SSE 流式事件（stage / sql / result / insight）</span></div>
+
+<!-- 2 智能体层 -->
+<div class="layer l2">
+  <div class="label"><b>智能体层</b><span>Agent</span></div>
+  <div class="band">
+    <div class="items g4">
+      <div class="box"><b>① 意图识别</b><i>数据查询 / 元信息 / 闲聊</i></div>
+      <div class="box"><b>② 多轮改写</b><i>指代消解 · 条件继承</i></div>
+      <div class="box"><b>③ 语义检索</b><i>BM25 表召回 + 示例召回</i></div>
+      <div class="box"><b>④ SQL 生成</b><i>结构化 JSON 输出</i></div>
+    </div>
+    <div class="items g4" style="margin-top:9px">
+      <div class="box"><b>⑤ 安全网关</b><i>AST 白名单 · 关键字拦截</i></div>
+      <div class="box"><b>⑥ 执行与自愈</b><i>超时中断 · 错误回灌重写</i></div>
+      <div class="box"><b>⑦ 可视化决策</b><i>按结果形态选图</i></div>
+      <div class="box"><b>⑧ 洞察生成</b><i>结论 + 建议 + 追问推荐</i></div>
+    </div>
+  </div>
+</div>
+
+<div class="arrow"><span>注入 Schema / 指标口径 / 少样本示例</span></div>
+
+<!-- 3 语义层 -->
+<div class="layer l3">
+  <div class="label"><b>语义层</b><span>Semantic</span></div>
+  <div class="band">
+    <div class="items g4">
+      <div class="box"><b>表字段字典</b><i>6 表 + 2 视图 / 中文注释</i></div>
+      <div class="box"><b>指标口径库</b><i>GMV·客单价·复购率…</i></div>
+      <div class="box"><b>同义词扩展</b><i>口语 → 业务术语映射</i></div>
+      <div class="box"><b>少样本示例库</b><i>24 条高质量 NL-SQL 对</i></div>
+    </div>
+  </div>
+</div>
+
+<div class="arrow"><span>受控只读 SQL（仅 SELECT）</span></div>
+
+<!-- 4 数据层 -->
+<div class="layer l4">
+  <div class="label"><b>数据层</b><span>Data</span></div>
+  <div class="band">
+    <div class="items g3">
+      <div class="box"><b>DuckDB 列式引擎</b><i>向量化执行 · 进程内嵌入 · 零运维</i></div>
+      <div class="box"><b>Parquet 列式存储</b><i>压缩比 6× · 谓词下推 · 列裁剪</i></div>
+      <div class="box"><b>业务明细数据</b><i>订单 139 万行 · 合计 160 万行</i></div>
+    </div>
+  </div>
+</div>
+
+</body></html>

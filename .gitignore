@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+video/frames/
+*.log
+
+# 体积较大的录制素材（部署不需要）
+video/*.webm
+video/*.mp4
+video/*.png
+# 本地上传的数据集（演示用样例保留）
+datasets/data_210233/*.duckdb
+
+# 原始 parquet（构建数据库用，运行不需要；数据库已在仓库里）
+data/raw/

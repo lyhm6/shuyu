@@ -1,0 +1,15 @@
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.env
+.git
+logs
+video
+docs
+tests
+eval
+tools
+data/raw
+demo
+datasets/data_210233/data.duckdb.bak

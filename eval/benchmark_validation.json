@@ -1,0 +1,623 @@
+{
+  "total": 45,
+  "executable": 45,
+  "type_counts": {
+    "trend": 6,
+    "ranking": 6,
+    "comparison": 6,
+    "ratio": 6,
+    "distribution": 5,
+    "detail": 3,
+    "multi-table": 8,
+    "window": 5
+  },
+  "difficulty_counts": {
+    "medium": 15,
+    "easy": 15,
+    "hard": 15
+  },
+  "errors": [],
+  "results": [
+    {
+      "id": 1,
+      "type": "trend",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 24,
+      "cols": [
+        "ym",
+        "user_type",
+        "gmv"
+      ],
+      "elapsed_ms": 16.3,
+      "error": null
+    },
+    {
+      "id": 2,
+      "type": "trend",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 12,
+      "cols": [
+        "ym",
+        "orders"
+      ],
+      "elapsed_ms": 11.6,
+      "error": null
+    },
+    {
+      "id": 3,
+      "type": "trend",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 12,
+      "cols": [
+        "ym",
+        "units"
+      ],
+      "elapsed_ms": 11.2,
+      "error": null
+    },
+    {
+      "id": 4,
+      "type": "trend",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 12,
+      "cols": [
+        "ym",
+        "aov"
+      ],
+      "elapsed_ms": 10.6,
+      "error": null
+    },
+    {
+      "id": 5,
+      "type": "trend",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 12,
+      "cols": [
+        "ym",
+        "refund_applies"
+      ],
+      "elapsed_ms": 3.8,
+      "error": null
+    },
+    {
+      "id": 6,
+      "type": "trend",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 12,
+      "cols": [
+        "ym",
+        "gross_margin_pct"
+      ],
+      "elapsed_ms": 32.6,
+      "error": null
+    },
+    {
+      "id": 7,
+      "type": "ranking",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 5,
+      "cols": [
+        "province",
+        "orders"
+      ],
+      "elapsed_ms": 3.2,
+      "error": null
+    },
+    {
+      "id": 8,
+      "type": "ranking",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 3,
+      "cols": [
+        "category_l2",
+        "units"
+      ],
+      "elapsed_ms": 25.2,
+      "error": null
+    },
+    {
+      "id": 9,
+      "type": "ranking",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 5,
+      "cols": [
+        "brand",
+        "gmv"
+      ],
+      "elapsed_ms": 25.7,
+      "error": null
+    },
+    {
+      "id": 10,
+      "type": "ranking",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 5,
+      "cols": [
+        "city",
+        "gmv"
+      ],
+      "elapsed_ms": 4.1,
+      "error": null
+    },
+    {
+      "id": 11,
+      "type": "ranking",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 5,
+      "cols": [
+        "category_l1",
+        "refund_amount"
+      ],
+      "elapsed_ms": 15.4,
+      "error": null
+    },
+    {
+      "id": 12,
+      "type": "ranking",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 10,
+      "cols": [
+        "category_l2",
+        "gmv",
+        "gross_margin_pct"
+      ],
+      "elapsed_ms": 29.7,
+      "error": null
+    },
+    {
+      "id": 13,
+      "type": "comparison",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 2,
+      "cols": [
+        "half",
+        "gmv"
+      ],
+      "elapsed_ms": 4.4,
+      "error": null
+    },
+    {
+      "id": 14,
+      "type": "comparison",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 2,
+      "cols": [
+        "ym",
+        "buyers"
+      ],
+      "elapsed_ms": 14.3,
+      "error": null
+    },
+    {
+      "id": 15,
+      "type": "comparison",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 3,
+      "cols": [
+        "period",
+        "gmv"
+      ],
+      "elapsed_ms": 2.2,
+      "error": null
+    },
+    {
+      "id": 16,
+      "type": "comparison",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 2,
+      "cols": [
+        "channel",
+        "orders"
+      ],
+      "elapsed_ms": 5.1,
+      "error": null
+    },
+    {
+      "id": 17,
+      "type": "comparison",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 2,
+      "cols": [
+        "member_level",
+        "gmv",
+        "buyers"
+      ],
+      "elapsed_ms": 38.8,
+      "error": null
+    },
+    {
+      "id": 18,
+      "type": "comparison",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 2,
+      "cols": [
+        "category_l1",
+        "refund_rate_pct"
+      ],
+      "elapsed_ms": 20.2,
+      "error": null
+    },
+    {
+      "id": 19,
+      "type": "ratio",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 1,
+      "cols": [
+        "refund_rate_pct"
+      ],
+      "elapsed_ms": 4.0,
+      "error": null
+    },
+    {
+      "id": 20,
+      "type": "ratio",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 1,
+      "cols": [
+        "gross_margin_pct"
+      ],
+      "elapsed_ms": 31.5,
+      "error": null
+    },
+    {
+      "id": 21,
+      "type": "ratio",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 1,
+      "cols": [
+        "total_orders",
+        "first_orders",
+        "first_order_pct"
+      ],
+      "elapsed_ms": 7.6,
+      "error": null
+    },
+    {
+      "id": 22,
+      "type": "ratio",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 1,
+      "cols": [
+        "conversion_rate_pct"
+      ],
+      "elapsed_ms": 1.7,
+      "error": null
+    },
+    {
+      "id": 23,
+      "type": "ratio",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 1,
+      "cols": [
+        "one_time_buyer_pct"
+      ],
+      "elapsed_ms": 23.5,
+      "error": null
+    },
+    {
+      "id": 24,
+      "type": "ratio",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 1,
+      "cols": [
+        "repeat_gmv",
+        "total_gmv",
+        "repeat_gmv_pct"
+      ],
+      "elapsed_ms": 39.2,
+      "error": null
+    },
+    {
+      "id": 25,
+      "type": "distribution",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 4,
+      "cols": [
+        "member_level",
+        "users",
+        "ratio_pct"
+      ],
+      "elapsed_ms": 1.7,
+      "error": null
+    },
+    {
+      "id": 26,
+      "type": "distribution",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 24,
+      "cols": [
+        "hour",
+        "gmv"
+      ],
+      "elapsed_ms": 4.5,
+      "error": null
+    },
+    {
+      "id": 27,
+      "type": "distribution",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 8,
+      "cols": [
+        "category_l1",
+        "gmv",
+        "gmv_pct"
+      ],
+      "elapsed_ms": 26.3,
+      "error": null
+    },
+    {
+      "id": 28,
+      "type": "distribution",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 3,
+      "cols": [
+        "audit_status",
+        "refunds"
+      ],
+      "elapsed_ms": 1.2,
+      "error": null
+    },
+    {
+      "id": 29,
+      "type": "distribution",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 2,
+      "cols": [
+        "gender",
+        "buyers"
+      ],
+      "elapsed_ms": 40.6,
+      "error": null
+    },
+    {
+      "id": 30,
+      "type": "detail",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 1,
+      "cols": [
+        "order_id",
+        "amount",
+        "channel"
+      ],
+      "elapsed_ms": 1.7,
+      "error": null
+    },
+    {
+      "id": 31,
+      "type": "detail",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 1,
+      "cols": [
+        "refund_id",
+        "reason",
+        "refund_amount"
+      ],
+      "elapsed_ms": 1.7,
+      "error": null
+    },
+    {
+      "id": 32,
+      "type": "detail",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 1,
+      "cols": [
+        "order_id",
+        "user_id",
+        "product_name",
+        "amount"
+      ],
+      "elapsed_ms": 14.2,
+      "error": null
+    },
+    {
+      "id": 33,
+      "type": "multi-table",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 8,
+      "cols": [
+        "category_l1",
+        "gmv"
+      ],
+      "elapsed_ms": 3.4,
+      "error": null
+    },
+    {
+      "id": 34,
+      "type": "multi-table",
+      "difficulty": "easy",
+      "ok": true,
+      "rows": 5,
+      "cols": [
+        "source_channel",
+        "gmv"
+      ],
+      "elapsed_ms": 32.5,
+      "error": null
+    },
+    {
+      "id": 35,
+      "type": "multi-table",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 8,
+      "cols": [
+        "category_l1",
+        "aov"
+      ],
+      "elapsed_ms": 6.4,
+      "error": null
+    },
+    {
+      "id": 36,
+      "type": "multi-table",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 5,
+      "cols": [
+        "brand",
+        "refund_rate_pct"
+      ],
+      "elapsed_ms": 7.9,
+      "error": null
+    },
+    {
+      "id": 37,
+      "type": "multi-table",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 4,
+      "cols": [
+        "member_level",
+        "units"
+      ],
+      "elapsed_ms": 27.5,
+      "error": null
+    },
+    {
+      "id": 38,
+      "type": "multi-table",
+      "difficulty": "medium",
+      "ok": true,
+      "rows": 8,
+      "cols": [
+        "category_l1",
+        "buyers"
+      ],
+      "elapsed_ms": 23.1,
+      "error": null
+    },
+    {
+      "id": 39,
+      "type": "multi-table",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 8,
+      "cols": [
+        "category_l1",
+        "refund_amount",
+        "gmv",
+        "refund_ratio_pct"
+      ],
+      "elapsed_ms": 9.3,
+      "error": null
+    },
+    {
+      "id": 40,
+      "type": "multi-table",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 10,
+      "cols": [
+        "brand",
+        "buyers",
+        "repeat_buyers",
+        "repurchase_rate_pct"
+      ],
+      "elapsed_ms": 27.1,
+      "error": null
+    },
+    {
+      "id": 41,
+      "type": "window",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 1,
+      "cols": [
+        "ym",
+        "gmv",
+        "mom_growth_pct"
+      ],
+      "elapsed_ms": 10.1,
+      "error": null
+    },
+    {
+      "id": 42,
+      "type": "window",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 5,
+      "cols": [
+        "channel",
+        "gmv",
+        "gmv_pct"
+      ],
+      "elapsed_ms": 4.0,
+      "error": null
+    },
+    {
+      "id": 43,
+      "type": "window",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 36,
+      "cols": [
+        "ym",
+        "brand",
+        "gmv"
+      ],
+      "elapsed_ms": 35.1,
+      "error": null
+    },
+    {
+      "id": 44,
+      "type": "window",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 12,
+      "cols": [
+        "ym",
+        "gmv",
+        "rn"
+      ],
+      "elapsed_ms": 15.6,
+      "error": null
+    },
+    {
+      "id": 45,
+      "type": "window",
+      "difficulty": "hard",
+      "ok": true,
+      "rows": 12,
+      "cols": [
+        "ym",
+        "gmv",
+        "cumulative_gmv"
+      ],
+      "elapsed_ms": 10.3,
+      "error": null
+    }
+  ]
+}

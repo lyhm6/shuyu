@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-13T01:12:01",
+  "base_url": "http://127.0.0.1:8848",
+  "benchmark_total": 45,
+  "evaluated": 45,
+  "correct": 43,
+  "partial": 0,
+  "wrong": 2,
+  "errors": 0,
+  "accuracy": 0.9556,
+  "accuracy_pct": 95.56,
+  "partial_rate_pct": 0.0,
+  "accuracy_with_partial_pct": 95.56,
+  "avg_latency_ms": 2247.6,
+  "p95_latency_ms": 2901.0,
+  "sql_first_pass_rate_pct": 100.0,
+  "sql_first_pass_basis": 45,
+  "by_type": {
+    "trend": {
+      "total": 6,
+      "correct": 6,
+      "partial": 0,
+      "wrong": 0,
+      "accuracy_pct": 100.0
+    },
+    "ranking": {
+      "total": 6,
+      "correct": 6,
+      "partial": 0,
+      "wrong": 0,
+      "accuracy_pct": 100.0
+    },
+    "comparison": {
+      "total": 6,
+      "correct": 5,
+      "partial": 0,
+      "wrong": 1,
+      "accuracy_pct": 83.33
+    },
+    "ratio": {
+      "total": 6,
+      "correct": 5,
+      "partial": 0,
+      "wrong": 1,
+      "accuracy_pct": 83.33
+    },
+    "distribution": {
+      "total": 5,
+      "correct": 5,
+      "partial": 0,
+      "wrong": 0,
+      "accuracy_pct": 100.0
+    },
+    "detail": {
+      "total": 3,
+      "correct": 3,
+      "partial": 0,
+      "wrong": 0,
+      "accuracy_pct": 100.0
+    },
+    "multi-table": {
+      "total": 8,
+      "correct": 8,
+      "partial": 0,
+      "wrong": 0,
+      "accuracy_pct": 100.0
+    },
+    "window": {
+      "total": 5,
+      "correct": 5,
+      "partial": 0,
+      "wrong": 0,
+      "accuracy_pct": 100.0
+    }
+  },
+  "by_difficulty": {
+    "easy": {
+      "total": 15,
+      "correct": 15,
+      "partial": 0,
+      "wrong": 0,
+      "accuracy_pct": 100.0
+    },
+    "medium": {
+      "total": 15,
+      "correct": 14,
+      "partial": 0,
+      "wrong": 1,
+      "accuracy_pct": 93.33
+    },
+    "hard": {
+      "total": 15,
+      "correct": 14,
+      "partial": 0,
+      "wrong": 1,
+      "accuracy_pct": 93.33
+    }
+  }
+}

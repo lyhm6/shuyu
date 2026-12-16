@@ -1,0 +1,327 @@
+{
+  "database": "云途商城经营分析库（DuckDB）",
+  "summary": "某综合电商平台 2024 年 1 月 1 日至 2024 年 12 月 31 日的全量经营明细。订单表 orders 为主表，用户表 users、商品表 products 为维度表，退款表 refunds、渠道流量表 traffic_daily、营销活动表 campaigns 为业务辅助表。",
+  "tables": {
+    "orders": {
+      "cn": "订单明细表",
+      "desc": "一行代表一个订单中的一个单品，平台全部订单事实数据。分析成交额、订单量、用户消费时必须使用本表，并以 status='已完成' 过滤真实成交。",
+      "rows": 1394958,
+      "primary_key": "order_id",
+      "columns": {
+        "order_id": "订单编号，形如 O000000001",
+        "user_id": "下单用户编号，形如 U0000001，关联 users.user_id",
+        "product_id": "商品编号，形如 P00001，关联 products.product_id",
+        "quantity": "该订单购买件数，整数 1-4",
+        "unit_price": "成交单价（元），已含折扣",
+        "discount_amount": "优惠金额（元）",
+        "amount": "订单实付金额（元）= unit_price × quantity",
+        "order_time": "下单时间，精确到秒，2024 全年",
+        "pay_time": "支付时间，未支付（已取消）为空",
+        "status": "订单状态，取值：已完成 / 已退款 / 已取消。成交类指标只能统计 '已完成'",
+        "channel": "下单渠道，取值：APP / 微信小程序 / 网页商城 / 抖音直播 / 线下门店",
+        "coupon_used": "是否使用优惠券，布尔值",
+        "is_first_order": "是否为该用户首单，布尔值",
+        "order_date": "下单日期（DATE 类型）",
+        "pay_date": "支付日期（DATE 类型）",
+        "province": "收货省份",
+        "city": "收货城市"
+      },
+      "synonyms": [
+        "订单",
+        "成交",
+        "销售",
+        "交易",
+        "下单",
+        "订单明细"
+      ]
+    },
+    "users": {
+      "cn": "用户表",
+      "desc": "平台注册用户的基础属性，用于用户画像、性别年龄结构、会员分层分析。",
+      "rows": 150000,
+      "primary_key": "user_id",
+      "columns": {
+        "user_id": "用户编号",
+        "register_date": "注册日期，2023-2024 年",
+        "gender": "性别，女 / 男 / 未知",
+        "age": "年龄，18-68 整数",
+        "age_group": "年龄段，18-24 / 25-29 / 30-34 / 35-39 / 40-49 / 50+",
+        "province": "所在省份",
+        "city": "所在城市",
+        "member_level": "会员等级：普通会员 / 银卡会员 / 金卡会员 / 钻石会员",
+        "source_channel": "获客来源：自然搜索 / 信息流广告 / 私域社群 / 内容种草 / 线下地推"
+      },
+      "synonyms": [
+        "用户",
+        "会员",
+        "客户",
+        "买家",
+        "人群",
+        "消费者"
+      ]
+    },
+    "products": {
+      "cn": "商品表",
+      "desc": "在售商品主数据，含品类、品牌、价格与成本，用于品类结构、毛利、品牌分析。",
+      "rows": 2000,
+      "primary_key": "product_id",
+      "columns": {
+        "product_id": "商品编号",
+        "product_name": "商品名称",
+        "category_l1": "一级品类：数码家电 / 服饰鞋包 / 美妆个护 / 食品生鲜 / 家居日用 / 母婴玩具 / 运动户外 / 图书文娱",
+        "category_l2": "二级品类",
+        "brand": "品牌名称",
+        "list_price": "标价（元）",
+        "cost": "成本价（元）",
+        "launch_date": "上架日期",
+        "is_new": "是否新品，布尔值"
+      },
+      "synonyms": [
+        "商品",
+        "产品",
+        "品类",
+        "品牌",
+        "SKU",
+        "货品"
+      ]
+    },
+    "refunds": {
+      "cn": "退款表",
+      "desc": "退款申请记录，一条对应一个已退款订单。用于退款原因、退款时效、售后质量分析。",
+      "rows": 51800,
+      "primary_key": "refund_id",
+      "columns": {
+        "refund_id": "退款单号",
+        "order_id": "关联订单号，关联 orders.order_id",
+        "user_id": "申请用户",
+        "refund_amount": "退款金额（元）",
+        "reason": "退款原因：七天无理由 / 商品质量问题 / 尺码不合适 / 发错货 / 物流破损 / 与描述不符 / 不想要了",
+        "apply_time": "申请时间",
+        "audit_status": "审核状态：审核通过 / 审核中 / 已驳回",
+        "is_fast_refund": "是否极速退款，布尔值"
+      },
+      "synonyms": [
+        "退款",
+        "退货",
+        "售后",
+        "退款率"
+      ]
+    },
+    "traffic_daily": {
+      "cn": "渠道日流量表",
+      "desc": "按日期 × 渠道汇总的流量与转化数据，用于转化率、流量结构、渠道效率分析。订单数与 orders 表严格一致。",
+      "rows": 1830,
+      "primary_key": "stat_date, channel",
+      "columns": {
+        "stat_date": "统计日期（DATE）",
+        "channel": "渠道，取值同 orders.channel",
+        "pv": "页面浏览量",
+        "uv": "独立访客数",
+        "new_uv": "新访客数",
+        "order_cnt": "当日该渠道成交订单数",
+        "gmv": "当日该渠道成交额（元）",
+        "conversion_rate": "转化率 = order_cnt / uv，小数形式（0.038 表示 3.8%）"
+      },
+      "synonyms": [
+        "流量",
+        "转化率",
+        "访客",
+        "曝光",
+        "UV",
+        "PV"
+      ]
+    },
+    "campaigns": {
+      "cn": "营销活动表",
+      "desc": "平台级大促活动日历与投放预算，用于活动期效果评估。",
+      "rows": 12,
+      "primary_key": "campaign_id",
+      "columns": {
+        "campaign_id": "活动编号",
+        "campaign_name": "活动名称，如 618大促、双11全球狂欢",
+        "start_date": "开始日期",
+        "end_date": "结束日期",
+        "level": "活动级别：平台S级 / 平台A级 / 平台B级",
+        "budget": "投放预算（元）",
+        "gmv_increment": "活动带来的增量成交额（元）",
+        "is_super": "是否超级大促，布尔值"
+      },
+      "synonyms": [
+        "活动",
+        "大促",
+        "促销",
+        "营销",
+        "618",
+        "双11"
+      ]
+    },
+    "v_sales": {
+      "cn": "销售宽表视图",
+      "desc": "orders 左连接 products 与 users 后的宽表，字段 = orders 全部字段 + 商品/用户属性（product_name, category_l1, category_l2, brand, list_price, cost, gender, age, age_group, member_level, source_channel）。需要「品类/品牌/会员等级/性别」与订单一起分析时，优先直接查本视图，避免手写 JOIN。",
+      "rows": 1394958,
+      "primary_key": "order_id",
+      "columns": {
+        "category_l1": "一级品类（来自 products）",
+        "category_l2": "二级品类（来自 products）",
+        "brand": "品牌（来自 products）",
+        "product_name": "商品名称（来自 products）",
+        "cost": "成本价（来自 products）",
+        "list_price": "标价（来自 products）",
+        "gender": "性别（来自 users）",
+        "age": "年龄（来自 users）",
+        "age_group": "年龄段（来自 users）",
+        "member_level": "会员等级（来自 users）",
+        "source_channel": "获客来源（来自 users）"
+      },
+      "synonyms": [
+        "宽表",
+        "销售明细",
+        "含品类的订单"
+      ]
+    },
+    "v_daily": {
+      "cn": "平台日汇总视图",
+      "desc": "按「日」聚合的成交表，字段：stat_date, yr, mon, ym（YYYY-MM）, weekday_cn, paid_orders, gmv, buyers, units。只含 2024 年数据。注意它是**日粒度**：按月统计时应对 paid_orders / gmv / units 求 SUM 并 GROUP BY ym；buyers 是每日去重人数，按月不能直接相加，需改查 orders 表。",
+      "rows": 366,
+      "primary_key": "stat_date",
+      "columns": {
+        "stat_date": "日期",
+        "ym": "年月，形如 2024-11",
+        "weekday_cn": "星期名称，如 Monday（英文）",
+        "paid_orders": "当日有效订单数",
+        "gmv": "当日成交额",
+        "buyers": "当日购买用户数",
+        "units": "当日销售件数"
+      },
+      "synonyms": [
+        "日汇总",
+        "每日",
+        "趋势"
+      ]
+    }
+  },
+  "metrics": {
+    "GMV（成交额）": "SUM(amount) WHERE status='已完成'。所有涉及「销售额/营收/成交额/卖了多少钱」的问题都用这个口径。",
+    "有效订单数": "COUNT(*) WHERE status='已完成'。",
+    "客单价（AOV）": "GMV / 有效订单数。",
+    "买家数": "COUNT(DISTINCT user_id) WHERE status='已完成'。",
+    "销售件数": "SUM(quantity) WHERE status='已完成'。",
+    "退款率": "已退款订单数 / (已完成 + 已退款) 订单数 × 100%。",
+    "毛利率": "(SUM(amount) - SUM(cost * quantity)) / SUM(amount) × 100%，需关联 products 取 cost。",
+    "复购率": "购买 ≥2 次的用户数 / 有购买行为的用户数 × 100%。",
+    "转化率": "order_cnt / uv（traffic_daily 表已给出 conversion_rate）。",
+    "新客占比": "首单订单数 / 全部有效订单数（orders.is_first_order = true）。",
+    "月环比增长率": "(本月 GMV - 上月 GMV) / 上月 GMV × 100%，使用 LAG() 窗口函数。"
+  },
+  "rules": [
+    "成交类指标必须加 status='已完成' 过滤，否则会把退款和取消订单算进去。",
+    "数据只覆盖 2024 年，没有 2023 及更早数据，因此不存在「同比」；只能做「环比」或年内对比。",
+    "日期筛选推荐写法：order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'，或用 EXTRACT(MONTH FROM order_date)。",
+    "月份展示统一用 strftime(order_date, '%Y-%m') 生成 YYYY-MM。",
+    "避免使用 GROUP BY ALL、QUALIFY、FILTER(WHERE ...) 等 DuckDB 方言，使用标准 GROUP BY 与 CASE WHEN，以保证 SQL 可解析与跨引擎迁移。",
+    "除法一律用 NULLIF 防止除零，例如 ROUND(100.0 * a / NULLIF(b,0), 2)。",
+    "百分比结果统一 ROUND(..., 2)，金额统一 ROUND(..., 2)。",
+    "默认加 ORDER BY 让结果可读，并加 LIMIT 不超过 500 行（排行类取前 10）。",
+    "只允许生成一条 SELECT 查询，禁止任何写操作或多条语句。",
+    "按退款时间统计时，必须限定 apply_time 在 2024-01-01 至 2024-12-31 之间（退款可能延后到次年申请）。",
+    "v_daily 是日粒度表：按月汇总需 SUM(paid_orders)、SUM(gmv)、SUM(units)，不要直接 SELECT paid_orders。"
+  ],
+  "examples": [
+    {
+      "q": "2024 年全年的成交额是多少？",
+      "sql": "SELECT ROUND(SUM(amount), 2) AS gmv FROM orders WHERE status = '已完成'"
+    },
+    {
+      "q": "每个月的成交额趋势",
+      "sql": "SELECT strftime(order_date, '%Y-%m') AS ym, ROUND(SUM(amount), 2) AS gmv FROM orders WHERE status = '已完成' GROUP BY 1 ORDER BY 1"
+    },
+    {
+      "q": "成交额最高的前五个品类",
+      "sql": "SELECT category_l1, ROUND(SUM(amount), 2) AS gmv FROM v_sales WHERE status = '已完成' GROUP BY 1 ORDER BY gmv DESC LIMIT 5"
+    },
+    {
+      "q": "各渠道的订单量占比",
+      "sql": "SELECT channel, COUNT(*) AS orders, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS ratio_pct FROM orders WHERE status = '已完成' GROUP BY 1 ORDER BY orders DESC"
+    },
+    {
+      "q": "哪个省份的成交额最高，前十名",
+      "sql": "SELECT province, ROUND(SUM(amount), 2) AS gmv FROM orders WHERE status = '已完成' GROUP BY 1 ORDER BY gmv DESC LIMIT 10"
+    },
+    {
+      "q": "618 和双 11 哪个卖得好",
+      "sql": "SELECT CASE WHEN order_date BETWEEN DATE '2024-06-01' AND DATE '2024-06-20' THEN '618' WHEN order_date BETWEEN DATE '2024-10-31' AND DATE '2024-11-11' THEN '双11' END AS campaign, ROUND(SUM(amount), 2) AS gmv, COUNT(*) AS orders FROM orders WHERE status = '已完成' AND (order_date BETWEEN DATE '2024-06-01' AND DATE '2024-06-20' OR order_date BETWEEN DATE '2024-10-31' AND DATE '2024-11-11') GROUP BY 1 ORDER BY gmv DESC"
+    },
+    {
+      "q": "各品类的退款率对比",
+      "sql": "SELECT category_l1, ROUND(100.0 * COUNT(CASE WHEN status = '已退款' THEN 1 END) / NULLIF(COUNT(CASE WHEN status IN ('已完成','已退款') THEN 1 END), 0), 2) AS refund_rate_pct FROM v_sales GROUP BY 1 ORDER BY refund_rate_pct DESC"
+    },
+    {
+      "q": "退款原因分布",
+      "sql": "SELECT reason, COUNT(*) AS cnt, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS ratio_pct FROM refunds GROUP BY 1 ORDER BY cnt DESC"
+    },
+    {
+      "q": "用户的复购率是多少",
+      "sql": "WITH uc AS (SELECT user_id, COUNT(*) AS c FROM orders WHERE status = '已完成' GROUP BY 1) SELECT ROUND(100.0 * SUM(CASE WHEN c >= 2 THEN 1 ELSE 0 END) / COUNT(*), 2) AS repurchase_rate_pct FROM uc"
+    },
+    {
+      "q": "新客和老客的客单价对比",
+      "sql": "SELECT CASE WHEN is_first_order THEN '新客' ELSE '老客' END AS user_type, ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS aov, COUNT(*) AS orders FROM orders WHERE status = '已完成' GROUP BY 1"
+    },
+    {
+      "q": "不同会员等级的消费能力",
+      "sql": "SELECT member_level, ROUND(SUM(amount), 2) AS gmv, COUNT(DISTINCT user_id) AS buyers, ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT user_id), 0), 2) AS arpu FROM v_sales WHERE status = '已完成' GROUP BY 1 ORDER BY gmv DESC"
+    },
+    {
+      "q": "用户年龄分布",
+      "sql": "SELECT age_group, COUNT(*) AS users, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS ratio_pct FROM users GROUP BY 1 ORDER BY 1"
+    },
+    {
+      "q": "销量前十的商品",
+      "sql": "SELECT product_id, any_value(product_name) AS product_name, ROUND(SUM(amount), 2) AS gmv FROM v_sales WHERE status = '已完成' GROUP BY 1 ORDER BY gmv DESC LIMIT 10"
+    },
+    {
+      "q": "各品类毛利率",
+      "sql": "SELECT category_l1, ROUND(100.0 * (SUM(amount) - SUM(cost * quantity)) / NULLIF(SUM(amount), 0), 2) AS gross_margin_pct FROM v_sales WHERE status = '已完成' GROUP BY 1 ORDER BY gross_margin_pct DESC"
+    },
+    {
+      "q": "各渠道的转化率",
+      "sql": "SELECT channel, ROUND(100.0 * SUM(order_cnt) / NULLIF(SUM(uv), 0), 3) AS cvr_pct, SUM(uv) AS uv, SUM(order_cnt) AS orders FROM traffic_daily GROUP BY 1 ORDER BY cvr_pct DESC"
+    },
+    {
+      "q": "周末和工作日的成交额差异",
+      "sql": "SELECT CASE WHEN dayofweek(order_date) IN (0, 6) THEN '周末' ELSE '工作日' END AS day_type, ROUND(SUM(amount), 2) AS gmv, COUNT(*) AS orders, ROUND(SUM(amount) / NULLIF(COUNT(*), 0), 2) AS aov FROM orders WHERE status = '已完成' GROUP BY 1"
+    },
+    {
+      "q": "一天中哪个小时下单最多",
+      "sql": "SELECT EXTRACT(HOUR FROM order_time) AS hour, COUNT(*) AS orders FROM orders WHERE status = '已完成' GROUP BY 1 ORDER BY 1"
+    },
+    {
+      "q": "各月 GMV 的环比增长率",
+      "sql": "WITH m AS (SELECT strftime(order_date, '%Y-%m') AS ym, SUM(amount) AS gmv FROM orders WHERE status = '已完成' GROUP BY 1) SELECT ym, ROUND(gmv, 2) AS gmv, ROUND(100.0 * (gmv - LAG(gmv) OVER (ORDER BY ym)) / NULLIF(LAG(gmv) OVER (ORDER BY ym), 0), 2) AS mom_pct FROM m ORDER BY ym"
+    },
+    {
+      "q": "男女用户的消费差异",
+      "sql": "SELECT gender, COUNT(DISTINCT user_id) AS buyers, ROUND(SUM(amount), 2) AS gmv, ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT user_id), 0), 2) AS arpu FROM v_sales WHERE status = '已完成' GROUP BY 1 ORDER BY gmv DESC"
+    },
+    {
+      "q": "使用优惠券的订单客单价更高吗",
+      "sql": "SELECT CASE WHEN coupon_used THEN '用券' ELSE '未用券' END AS coupon, COUNT(*) AS orders, ROUND(AVG(amount), 2) AS avg_amount FROM orders WHERE status = '已完成' GROUP BY 1"
+    },
+    {
+      "q": "每个一级品类销量最高的品牌",
+      "sql": "WITH b AS (SELECT category_l1, brand, SUM(amount) AS gmv, ROW_NUMBER() OVER (PARTITION BY category_l1 ORDER BY SUM(amount) DESC) AS rn FROM v_sales WHERE status = '已完成' GROUP BY 1, 2) SELECT category_l1, brand, ROUND(gmv, 2) AS gmv FROM b WHERE rn = 1 ORDER BY gmv DESC"
+    },
+    {
+      "q": "每月的购买用户数和人均消费",
+      "sql": "SELECT strftime(order_date, '%Y-%m') AS ym, COUNT(DISTINCT user_id) AS buyers, ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT user_id), 0), 2) AS arpu FROM orders WHERE status = '已完成' GROUP BY 1 ORDER BY 1"
+    },
+    {
+      "q": "大促活动期间和日常的日均成交额对比",
+      "sql": "WITH d AS (SELECT o.order_date, SUM(o.amount) AS gmv, MAX(CASE WHEN c.campaign_id IS NOT NULL THEN 1 ELSE 0 END) AS is_camp FROM orders o LEFT JOIN campaigns c ON o.order_date BETWEEN c.start_date AND c.end_date WHERE o.status = '已完成' GROUP BY 1) SELECT CASE WHEN is_camp = 1 THEN '大促期' ELSE '日常' END AS period, ROUND(AVG(gmv), 2) AS avg_daily_gmv, COUNT(*) AS days FROM d GROUP BY 1"
+    },
+    {
+      "q": "销售最好的月份是哪个月",
+      "sql": "SELECT strftime(order_date, '%Y-%m') AS ym, ROUND(SUM(amount), 2) AS gmv FROM orders WHERE status = '已完成' GROUP BY 1 ORDER BY gmv DESC LIMIT 1"
+    }
+  ]
+}

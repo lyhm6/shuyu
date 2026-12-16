@@ -1,0 +1,391 @@
+﻿id,q,correct,partial,agent_sql,gold_sql,error,latency_ms
+1,2024 年每个月里，新客和老客分别贡献了多少成交额？,True,False,"SELECT * FROM (
+SELECT strftime(order_date, '%Y-%m') AS ym, CASE WHEN is_first_order THEN '新客' ELSE '老客' END AS user_type, ROUND(SUM(amount), 2) AS gmv FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY 1, 2 ORDER BY 1, 2
+) AS _t LIMIT 2000","SELECT strftime(order_date, '%Y-%m') AS ym,
+       CASE WHEN is_first_order THEN '新客' ELSE '老客' END AS user_type,
+       ROUND(SUM(amount), 2) AS gmv
+FROM orders
+WHERE status = '已完成'
+GROUP BY 1, 2
+ORDER BY 1, 2",,2145
+2,2024 年每个月的成交订单数是多少？,True,False,"SELECT * FROM (
+SELECT strftime(order_date, '%Y-%m') AS ym, COUNT(*) AS orders FROM orders WHERE status = '已完成' GROUP BY 1 ORDER BY 1
+) AS _t LIMIT 2000","SELECT strftime(order_date, '%Y-%m') AS ym, COUNT(*) AS orders
+FROM orders
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY 1",,2650
+3,2024 年每个月一共卖出了多少件商品？,True,False,"SELECT * FROM (
+SELECT strftime(order_date, '%Y-%m') AS ym, SUM(quantity) AS units FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY 1 ORDER BY 1
+) AS _t LIMIT 2000","SELECT strftime(order_date, '%Y-%m') AS ym, SUM(quantity) AS units
+FROM orders
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY 1",,2919
+4,2024 年每个月的客单价是多少？,True,False,"SELECT * FROM (
+SELECT strftime(order_date, '%Y-%m') AS ym, ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS aov FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY ym ORDER BY ym
+) AS _t LIMIT 2000","SELECT strftime(order_date, '%Y-%m') AS ym,
+       ROUND(SUM(amount) / NULLIF(COUNT(*), 0), 2) AS aov
+FROM orders
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY 1",,2201
+5,2024 年每个月分别收到了多少笔退款申请？,True,False,"SELECT * FROM (
+SELECT strftime(apply_time, '%Y-%m') AS ym, COUNT(*) AS refund_cnt FROM refunds WHERE apply_time >= DATE '2024-01-01' AND apply_time < DATE '2025-01-01' GROUP BY ym ORDER BY ym
+) AS _t LIMIT 2000","SELECT strftime(apply_time, '%Y-%m') AS ym, COUNT(*) AS refund_applies
+FROM refunds
+WHERE apply_time >= DATE '2024-01-01' AND apply_time < DATE '2025-01-01'
+GROUP BY 1
+ORDER BY 1",,2170
+6,2024 年每个月的整体毛利率是多少？,True,False,"SELECT * FROM (
+SELECT strftime(o.order_date, '%Y-%m') AS ym, ROUND(100.0 * (SUM(o.amount) - SUM(p.cost * o.quantity)) / NULLIF(SUM(o.amount), 0), 2) AS gross_margin_pct FROM orders o JOIN products p ON o.product_id = p.product_id WHERE o.status = '已完成' GROUP BY 1 ORDER BY 1
+) AS _t LIMIT 2000","SELECT strftime(order_date, '%Y-%m') AS ym,
+       ROUND(100.0 * (SUM(amount) - SUM(cost * quantity)) / NULLIF(SUM(amount), 0), 2) AS gross_margin_pct
+FROM v_sales
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY 1",,2915
+7,2024 年成交订单数最多的五个收货省份是哪些？,True,False,"SELECT province, COUNT(*) AS orders FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY province ORDER BY orders DESC LIMIT 5","SELECT province, COUNT(*) AS orders
+FROM orders
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY orders DESC
+LIMIT 5",,1900
+8,2024 年哪三个二级品类卖出去的件数最多？,True,False,"SELECT category_l2, SUM(quantity) AS units FROM v_sales WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY category_l2 ORDER BY units DESC LIMIT 3","SELECT category_l2, SUM(quantity) AS units
+FROM v_sales
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY units DESC
+LIMIT 3",,2363
+9,2024 年成交额最高的五个品牌是哪些？,True,False,"SELECT brand, ROUND(SUM(amount), 2) AS gmv FROM v_sales WHERE status = '已完成' GROUP BY brand ORDER BY gmv DESC LIMIT 5","SELECT brand, ROUND(SUM(amount), 2) AS gmv
+FROM v_sales
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY gmv DESC
+LIMIT 5",,2506
+10,2024 年成交额最高的五个收货城市是哪些？,True,False,"SELECT city, ROUND(SUM(amount), 2) AS gmv FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY city ORDER BY gmv DESC LIMIT 5","SELECT city, ROUND(SUM(amount), 2) AS gmv
+FROM orders
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY gmv DESC
+LIMIT 5",,2370
+11,2024 年退款金额最多的五个一级品类是哪些？,True,False,"SELECT category_l1, ROUND(SUM(refund_amount), 2) AS refund_amount FROM refunds r JOIN v_sales v ON r.order_id = v.order_id WHERE r.apply_time >= DATE '2024-01-01' AND r.apply_time < DATE '2025-01-01' GROUP BY category_l1 ORDER BY refund_amount DESC LIMIT 5","SELECT p.category_l1, ROUND(SUM(f.refund_amount), 2) AS refund_amount
+FROM refunds f
+JOIN orders o ON f.order_id = o.order_id
+JOIN products p ON o.product_id = p.product_id
+WHERE f.apply_time >= DATE '2024-01-01' AND f.apply_time < DATE '2025-01-01'
+GROUP BY 1
+ORDER BY refund_amount DESC
+LIMIT 5",,2174
+12,2024 年成交额超过 100 万元的二级品类里，毛利率最高的十个是哪些？各自的成交额和毛利率是多少？,True,False,"SELECT p.category_l2, ROUND(SUM(o.amount), 2) AS gmv, ROUND(100.0 * (SUM(o.amount) - SUM(p.cost * o.quantity)) / NULLIF(SUM(o.amount), 0), 2) AS gross_margin_pct FROM orders o JOIN products p ON o.product_id = p.product_id WHERE o.status = '已完成' AND o.order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY p.category_l2 HAVING SUM(o.amount) > 1000000 ORDER BY gross_margin_pct DESC LIMIT 10","WITH c AS (
+    SELECT category_l2,
+           SUM(amount) AS gmv,
+           (SUM(amount) - SUM(cost * quantity)) / NULLIF(SUM(amount), 0) AS gm
+    FROM v_sales
+    WHERE status = '已完成'
+    GROUP BY 1
+)
+SELECT category_l2, ROUND(gmv, 2) AS gmv, ROUND(100.0 * gm, 2) AS gross_margin_pct
+FROM c
+WHERE gmv > 1000000
+ORDER BY gm DESC
+LIMIT 10",,2901
+13,2024 年上半年和下半年的成交额分别是多少？,True,False,"SELECT * FROM (
+SELECT CASE WHEN EXTRACT(MONTH FROM order_date) <= 6 THEN '上半年' ELSE '下半年' END AS half, ROUND(SUM(amount), 2) AS gmv FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY 1 ORDER BY 1
+) AS _t LIMIT 2000","SELECT CASE WHEN order_date < DATE '2024-07-01' THEN '上半年' ELSE '下半年' END AS half,
+       ROUND(SUM(amount), 2) AS gmv
+FROM orders
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY gmv DESC",,1807
+14,2024 年 6 月和 11 月分别有多少买家？,True,False,"SELECT * FROM (
+SELECT strftime(order_date, '%Y-%m') AS ym, COUNT(DISTINCT user_id) AS buyers FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-06-01' AND DATE '2024-06-30' OR status = '已完成' AND order_date BETWEEN DATE '2024-11-01' AND DATE '2024-11-30' GROUP BY 1 ORDER BY 1
+) AS _t LIMIT 2000","SELECT strftime(order_date, '%Y-%m') AS ym, COUNT(DISTINCT user_id) AS buyers
+FROM orders
+WHERE status = '已完成'
+  AND EXTRACT(MONTH FROM order_date) IN (6, 11)
+GROUP BY 1
+ORDER BY 1",,1934
+15,618 大促前 20 天（6 月 1 日到 20 日）和 5 月整月相比，成交额分别是多少？相差多少？,False,False,"SELECT * FROM (
+WITH a AS (SELECT ROUND(SUM(CASE WHEN order_date BETWEEN DATE '2024-06-01' AND DATE '2024-06-20' THEN amount ELSE 0 END), 2) AS gmv_618, ROUND(SUM(CASE WHEN order_date BETWEEN DATE '2024-05-01' AND DATE '2024-05-31' THEN amount ELSE 0 END), 2) AS gmv_may FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-05-01' AND DATE '2024-06-20') SELECT gmv_618, gmv_may, ROUND(gmv_618 - gmv_may, 2) AS diff FROM a
+) AS _t LIMIT 2000","WITH a AS (
+    SELECT ROUND(SUM(amount), 2) AS gmv
+    FROM orders
+    WHERE status = '已完成' AND order_date BETWEEN DATE '2024-06-01' AND DATE '2024-06-20'
+),
+b AS (
+    SELECT ROUND(SUM(amount), 2) AS gmv
+    FROM orders
+    WHERE status = '已完成' AND order_date BETWEEN DATE '2024-05-01' AND DATE '2024-05-31'
+)
+SELECT '618前20天' AS period, a.gmv AS gmv FROM a
+UNION ALL
+SELECT '5月整月' AS period, b.gmv AS gmv FROM b
+UNION ALL
+SELECT '差额' AS period, ROUND(a.gmv - b.gmv, 2) AS gmv FROM a, b",,2336
+16,抖音直播和 APP 这两个渠道，哪个成交订单更多？各自是多少？,True,False,"SELECT * FROM (
+SELECT channel, COUNT(*) AS orders FROM orders WHERE status = '已完成' AND channel IN ('抖音直播', 'APP') GROUP BY channel ORDER BY orders DESC
+) AS _t LIMIT 2000","SELECT channel, COUNT(*) AS orders
+FROM orders
+WHERE status = '已完成' AND channel IN ('抖音直播', 'APP')
+GROUP BY 1
+ORDER BY orders DESC",,2020
+17,钻石会员和普通会员，哪一类用户贡献的成交额更多？各自的成交额和买家数是多少？,True,False,"SELECT * FROM (
+SELECT member_level, ROUND(SUM(amount), 2) AS gmv, COUNT(DISTINCT user_id) AS buyers FROM v_sales WHERE status = '已完成' AND member_level IN ('钻石会员', '普通会员') GROUP BY member_level ORDER BY gmv DESC
+) AS _t LIMIT 2000","SELECT member_level, ROUND(SUM(amount), 2) AS gmv, COUNT(DISTINCT user_id) AS buyers
+FROM v_sales
+WHERE status = '已完成' AND member_level IN ('钻石会员', '普通会员')
+GROUP BY 1
+ORDER BY gmv DESC",,1792
+18,2024 年数码家电和服饰鞋包这两个品类，哪个退款率更高？两者分别是多少？,True,False,"SELECT * FROM (
+SELECT p.category_l1, ROUND(100.0 * COUNT(CASE WHEN r.refund_id IS NOT NULL THEN 1 END) / NULLIF(COUNT(DISTINCT o.order_id), 0), 2) AS refund_rate_pct FROM orders o JOIN products p ON o.product_id = p.product_id LEFT JOIN refunds r ON r.order_id = o.order_id WHERE o.status IN ('已完成','已退款') AND p.category_l1 IN ('数码家电','服饰鞋包') AND o.order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY p.category_l1 ORDER BY refund_rate_pct DESC
+) AS _t LIMIT 2000","SELECT category_l1,
+       ROUND(100.0 * COUNT(CASE WHEN status = '已退款' THEN 1 END)
+             / NULLIF(COUNT(CASE WHEN status IN ('已完成', '已退款') THEN 1 END), 0), 2) AS refund_rate_pct
+FROM v_sales
+WHERE category_l1 IN ('数码家电', '服饰鞋包')
+GROUP BY 1
+ORDER BY refund_rate_pct DESC",,2314
+19,2024 年全平台的整体退款率是多少？,True,False,"SELECT * FROM (
+SELECT ROUND(100.0 * COUNT(CASE WHEN status = '已退款' THEN 1 END) / NULLIF(COUNT(CASE WHEN status IN ('已完成','已退款') THEN 1 END), 0), 2) AS refund_rate_pct FROM orders WHERE order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'
+) AS _t LIMIT 2000","SELECT ROUND(100.0 * COUNT(CASE WHEN status = '已退款' THEN 1 END)
+             / NULLIF(COUNT(CASE WHEN status IN ('已完成', '已退款') THEN 1 END), 0), 2) AS refund_rate_pct
+FROM orders",,2074
+20,2024 年全平台的整体毛利率是多少？,True,False,"SELECT * FROM (
+SELECT ROUND(100.0 * (SUM(o.amount) - SUM(p.cost * o.quantity)) / NULLIF(SUM(o.amount), 0), 2) AS gross_margin_pct FROM orders o JOIN products p ON o.product_id = p.product_id WHERE o.status = '已完成'
+) AS _t LIMIT 2000","SELECT ROUND(100.0 * (SUM(amount) - SUM(cost * quantity)) / NULLIF(SUM(amount), 0), 2) AS gross_margin_pct
+FROM v_sales
+WHERE status = '已完成'",,1828
+21,2024 年的成交订单里，新客首单和全部成交订单各有多少单？新客首单占多大比例？,True,False,"SELECT * FROM (
+SELECT COUNT(*) AS total_orders, SUM(CASE WHEN is_first_order THEN 1 ELSE 0 END) AS first_orders, ROUND(100.0 * SUM(CASE WHEN is_first_order THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS first_order_pct FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'
+) AS _t LIMIT 2000","SELECT COUNT(*) AS total_orders,
+       SUM(CASE WHEN is_first_order THEN 1 ELSE 0 END) AS first_orders,
+       ROUND(100.0 * SUM(CASE WHEN is_first_order THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS first_order_pct
+FROM orders
+WHERE status = '已完成'",,1969
+22,2024 年 6 月，全平台平均每 100 个访客能带来多少笔成交订单？,True,False,"SELECT * FROM (
+SELECT ROUND(100.0 * SUM(order_cnt) / NULLIF(SUM(uv), 0), 2) AS orders_per_100_uv FROM traffic_daily WHERE stat_date BETWEEN DATE '2024-06-01' AND DATE '2024-06-30'
+) AS _t LIMIT 2000","SELECT ROUND(100.0 * SUM(order_cnt) / NULLIF(SUM(uv), 0), 2) AS conversion_rate_pct
+FROM traffic_daily
+WHERE stat_date BETWEEN DATE '2024-06-01' AND DATE '2024-06-30'",,2050
+23,2024 年只买过一次的用户，占全部买家的比例是多少？,True,False,"SELECT * FROM (
+WITH uc AS (SELECT user_id, COUNT(*) AS c FROM orders WHERE status = '已完成' GROUP BY 1) SELECT ROUND(100.0 * SUM(CASE WHEN c = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS one_time_buyer_pct FROM uc
+) AS _t LIMIT 2000","WITH uc AS (
+    SELECT user_id, COUNT(*) AS c
+    FROM orders
+    WHERE status = '已完成'
+    GROUP BY 1
+)
+SELECT ROUND(100.0 * SUM(CASE WHEN c = 1 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS one_time_buyer_pct
+FROM uc",,2776
+24,2024 年买过两次及以上的用户，贡献了多少成交额？这部分占总成交额的比例是多少？,False,False,"SELECT * FROM (
+WITH uc AS (SELECT user_id, COUNT(*) AS c FROM orders WHERE status = '已完成' GROUP BY 1), rep AS (SELECT user_id FROM uc WHERE c >= 2) SELECT ROUND(SUM(o.amount), 2) AS repurchase_gmv, ROUND(100.0 * SUM(o.amount) / NULLIF((SELECT SUM(amount) FROM orders WHERE status = '已完成'), 0), 2) AS repurchase_gmv_pct FROM orders o JOIN rep r ON o.user_id = r.user_id WHERE o.status = '已完成'
+) AS _t LIMIT 2000","WITH uc AS (
+    SELECT user_id, COUNT(*) AS c
+    FROM orders
+    WHERE status = '已完成'
+    GROUP BY 1
+),
+tagged AS (
+    SELECT o.amount, CASE WHEN uc.c >= 2 THEN 1 ELSE 0 END AS is_repeat
+    FROM orders o
+    JOIN uc ON o.user_id = uc.user_id
+    WHERE o.status = '已完成'
+)
+SELECT ROUND(SUM(CASE WHEN is_repeat = 1 THEN amount ELSE 0 END), 2) AS repeat_gmv,
+       ROUND(SUM(amount), 2) AS total_gmv,
+       ROUND(100.0 * SUM(CASE WHEN is_repeat = 1 THEN amount ELSE 0 END) / NULLIF(SUM(amount), 0), 2) AS repeat_gmv_pct
+FROM tagged",,2361
+25,平台用户里，各个会员等级分别有多少人？占比是多少？,True,False,"SELECT * FROM (
+SELECT member_level, COUNT(*) AS user_cnt, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS ratio_pct FROM users GROUP BY member_level ORDER BY user_cnt DESC
+) AS _t LIMIT 2000","SELECT member_level,
+       COUNT(*) AS users,
+       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS ratio_pct
+FROM users
+GROUP BY 1
+ORDER BY users DESC",,1944
+26,2024 年每个小时的成交额分别是多少？,True,False,"SELECT * FROM (
+SELECT EXTRACT(HOUR FROM order_time) AS hour, ROUND(SUM(amount), 2) AS gmv FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY 1 ORDER BY 1
+) AS _t LIMIT 2000","SELECT EXTRACT(HOUR FROM order_time) AS hour, ROUND(SUM(amount), 2) AS gmv
+FROM orders
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY 1",,2025
+27,2024 年各一级品类贡献的成交额和占比分别是多少？,True,False,"SELECT * FROM (
+SELECT category_l1, ROUND(SUM(amount), 2) AS gmv, ROUND(100.0 * SUM(amount) / NULLIF((SELECT SUM(amount) FROM v_sales WHERE status = '已完成'), 0), 2) AS gmv_pct FROM v_sales WHERE status = '已完成' GROUP BY category_l1 ORDER BY gmv DESC
+) AS _t LIMIT 2000","SELECT category_l1,
+       ROUND(SUM(amount), 2) AS gmv,
+       ROUND(100.0 * SUM(amount) / SUM(SUM(amount)) OVER (), 2) AS gmv_pct
+FROM v_sales
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY gmv DESC",,2236
+28,退款单在各个审核状态上分别有多少？,True,False,"SELECT * FROM (
+SELECT audit_status, COUNT(*) AS refund_cnt FROM refunds GROUP BY audit_status ORDER BY refund_cnt DESC
+) AS _t LIMIT 2000","SELECT audit_status, COUNT(*) AS refunds
+FROM refunds
+GROUP BY 1
+ORDER BY refunds DESC",,1721
+29,2024 年男性和女性买家分别有多少人？,True,False,"SELECT * FROM (
+SELECT gender, COUNT(DISTINCT user_id) AS buyers FROM v_sales WHERE status = '已完成' AND gender IN ('男','女') GROUP BY gender ORDER BY buyers DESC
+) AS _t LIMIT 2000","SELECT u.gender, COUNT(DISTINCT o.user_id) AS buyers
+FROM orders o
+JOIN users u ON o.user_id = u.user_id
+WHERE o.status = '已完成' AND u.gender IN ('男', '女')
+GROUP BY 1
+ORDER BY buyers DESC",,1957
+30,2024 年 6 月 18 日金额最高的那笔订单，订单号、金额和下单渠道是什么？,True,False,"SELECT order_id, ROUND(SUM(amount), 2) AS amount, channel FROM orders WHERE status = '已完成' AND order_date = DATE '2024-06-18' GROUP BY order_id, channel ORDER BY amount DESC LIMIT 1","SELECT order_id, ROUND(amount, 2) AS amount, channel
+FROM orders
+WHERE status = '已完成' AND order_date = DATE '2024-06-18'
+ORDER BY amount DESC
+LIMIT 1",,1690
+31,2024 年退款金额最高的那一笔退款，退款单号、退款原因和退款金额是什么？,True,False,"SELECT refund_id, reason, ROUND(refund_amount, 2) AS refund_amount FROM refunds WHERE apply_time >= DATE '2024-01-01' AND apply_time < DATE '2025-01-01' ORDER BY refund_amount DESC LIMIT 1","SELECT refund_id, reason, ROUND(refund_amount, 2) AS refund_amount
+FROM refunds
+WHERE apply_time >= DATE '2024-01-01' AND apply_time < DATE '2025-01-01'
+ORDER BY refund_amount DESC
+LIMIT 1",,2134
+32,2024 年成交金额最高的那笔订单，订单号、下单用户、商品名称和成交金额分别是什么？,True,False,"SELECT order_id, user_id, product_name, ROUND(amount, 2) AS amount FROM v_sales WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' ORDER BY amount DESC LIMIT 1","SELECT o.order_id, o.user_id, p.product_name, ROUND(o.amount, 2) AS amount
+FROM orders o
+JOIN products p ON o.product_id = p.product_id
+WHERE o.status = '已完成'
+ORDER BY o.amount DESC
+LIMIT 1",,2259
+33,2024 年 618 大促期间（6 月 1 日到 20 日），各一级品类的成交额分别是多少？,True,False,"SELECT category_l1, ROUND(SUM(amount), 2) AS gmv FROM v_sales WHERE status = '已完成' AND order_date BETWEEN DATE '2024-06-01' AND DATE '2024-06-20' GROUP BY category_l1 ORDER BY gmv DESC LIMIT 10","SELECT p.category_l1, ROUND(SUM(o.amount), 2) AS gmv
+FROM orders o
+JOIN products p ON o.product_id = p.product_id
+WHERE o.status = '已完成'
+  AND o.order_date BETWEEN DATE '2024-06-01' AND DATE '2024-06-20'
+GROUP BY 1
+ORDER BY gmv DESC",,2192
+34,2024 年自然搜索、信息流广告、私域社群、内容种草、线下地推这五个获客来源，分别贡献了多少成交额？,True,False,"SELECT * FROM (
+SELECT source_channel, ROUND(SUM(amount), 2) AS gmv FROM v_sales WHERE status = '已完成' AND source_channel IN ('自然搜索','信息流广告','私域社群','内容种草','线下地推') GROUP BY source_channel ORDER BY gmv DESC
+) AS _t LIMIT 2000","SELECT u.source_channel, ROUND(SUM(o.amount), 2) AS gmv
+FROM orders o
+JOIN users u ON o.user_id = u.user_id
+WHERE o.status = '已完成'
+  AND u.source_channel IN ('自然搜索', '信息流广告', '私域社群', '内容种草', '线下地推')
+GROUP BY 1
+ORDER BY gmv DESC",,2020
+35,2024 年各一级品类的平均每单金额是多少？,True,False,"SELECT category_l1, ROUND(SUM(amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS aov FROM v_sales WHERE status = '已完成' GROUP BY category_l1 ORDER BY aov DESC LIMIT 10","SELECT p.category_l1, ROUND(SUM(o.amount) / NULLIF(COUNT(*), 0), 2) AS aov
+FROM orders o
+JOIN products p ON o.product_id = p.product_id
+WHERE o.status = '已完成'
+GROUP BY 1
+ORDER BY aov DESC",,2794
+36,2024 年退款率最高的五个品牌是哪些？,True,False,"SELECT brand, ROUND(100.0 * COUNT(CASE WHEN status = '已退款' THEN 1 END) / NULLIF(COUNT(CASE WHEN status IN ('已完成','已退款') THEN 1 END), 0), 2) AS refund_rate_pct FROM v_sales WHERE order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY brand ORDER BY refund_rate_pct DESC LIMIT 5","SELECT p.brand,
+       ROUND(100.0 * COUNT(CASE WHEN o.status = '已退款' THEN 1 END)
+             / NULLIF(COUNT(CASE WHEN o.status IN ('已完成', '已退款') THEN 1 END), 0), 2) AS refund_rate_pct
+FROM orders o
+JOIN products p ON o.product_id = p.product_id
+GROUP BY 1
+ORDER BY refund_rate_pct DESC
+LIMIT 5",,2243
+37,2024 年普通会员、银卡会员、金卡会员和钻石会员分别买了多少件商品？,True,False,"SELECT * FROM (
+SELECT member_level, SUM(quantity) AS units FROM v_sales WHERE status = '已完成' AND member_level IN ('普通会员','银卡会员','金卡会员','钻石会员') GROUP BY member_level ORDER BY units DESC
+) AS _t LIMIT 2000","SELECT u.member_level, SUM(o.quantity) AS units
+FROM orders o
+JOIN users u ON o.user_id = u.user_id
+WHERE o.status = '已完成'
+  AND u.member_level IN ('普通会员', '银卡会员', '金卡会员', '钻石会员')
+GROUP BY 1
+ORDER BY units DESC",,2056
+38,2024 年各一级品类分别有多少买家？,True,False,"SELECT * FROM (
+SELECT category_l1, COUNT(DISTINCT user_id) AS buyers FROM v_sales WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY category_l1 ORDER BY buyers DESC
+) AS _t LIMIT 2000","SELECT p.category_l1, COUNT(DISTINCT o.user_id) AS buyers
+FROM orders o
+JOIN products p ON o.product_id = p.product_id
+WHERE o.status = '已完成'
+GROUP BY 1
+ORDER BY buyers DESC",,2254
+39,2024 年各一级品类的退款金额、成交额，以及退款金额占成交额的比例分别是多少？,True,False,"SELECT p.category_l1, ROUND(SUM(CASE WHEN o.status = '已退款' THEN r.refund_amount ELSE 0 END), 2) AS refund_amount, ROUND(SUM(CASE WHEN o.status = '已完成' THEN o.amount ELSE 0 END), 2) AS gmv, ROUND(100.0 * SUM(CASE WHEN o.status = '已退款' THEN r.refund_amount ELSE 0 END) / NULLIF(SUM(CASE WHEN o.status = '已完成' THEN o.amount ELSE 0 END), 0), 2) AS refund_to_gmv_pct FROM orders o LEFT JOIN refunds r ON o.order_id = r.order_id JOIN products p ON o.product_id = p.product_id WHERE o.order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY p.category_l1 ORDER BY refund_amount DESC LIMIT 50","WITH s AS (
+    SELECT p.category_l1,
+           SUM(CASE WHEN o.status = '已完成' THEN o.amount ELSE 0 END) AS gmv,
+           SUM(CASE WHEN o.status = '已退款' THEN o.amount ELSE 0 END) AS refund_amount
+    FROM orders o
+    JOIN products p ON o.product_id = p.product_id
+    GROUP BY 1
+)
+SELECT category_l1,
+       ROUND(refund_amount, 2) AS refund_amount,
+       ROUND(gmv, 2) AS gmv,
+       ROUND(100.0 * refund_amount / NULLIF(gmv, 0), 2) AS refund_ratio_pct
+FROM s
+ORDER BY refund_ratio_pct DESC",,2262
+40,2024 年买家数不少于 30 人的品牌中，复购率最高的十个品牌是哪些？各自的买家数、复购用户数和复购率是多少？,True,False,"WITH ub AS (SELECT p.brand, o.user_id, COUNT(*) AS c FROM orders o JOIN products p ON o.product_id = p.product_id WHERE o.status = '已完成' AND o.order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY 1, 2), bs AS (SELECT brand, COUNT(*) AS buyers, SUM(CASE WHEN c >= 2 THEN 1 ELSE 0 END) AS repeat_buyers FROM ub GROUP BY 1) SELECT brand, buyers, repeat_buyers, ROUND(100.0 * repeat_buyers / NULLIF(buyers, 0), 2) AS repeat_rate_pct FROM bs WHERE buyers >= 30 ORDER BY repeat_rate_pct DESC, buyers DESC LIMIT 10","WITH bu AS (
+    SELECT p.brand, o.user_id, COUNT(*) AS c
+    FROM orders o
+    JOIN products p ON o.product_id = p.product_id
+    WHERE o.status = '已完成'
+    GROUP BY 1, 2
+)
+SELECT brand,
+       COUNT(*) AS buyers,
+       SUM(CASE WHEN c >= 2 THEN 1 ELSE 0 END) AS repeat_buyers,
+       ROUND(100.0 * SUM(CASE WHEN c >= 2 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS repurchase_rate_pct
+FROM bu
+GROUP BY 1
+HAVING COUNT(*) >= 30
+ORDER BY repurchase_rate_pct DESC
+LIMIT 10",,2713
+41,2024 年成交额环比增长最快的是哪个月？当月成交额和增长率分别是多少？,True,False,"WITH m AS (SELECT strftime(order_date, '%Y-%m') AS ym, SUM(amount) AS gmv FROM orders WHERE status = '已完成' GROUP BY 1), g AS (SELECT ym, gmv, LAG(gmv) OVER (ORDER BY ym) AS prev_gmv FROM m) SELECT ym, ROUND(gmv, 2) AS gmv, ROUND(100.0 * (gmv - prev_gmv) / NULLIF(prev_gmv, 0), 2) AS mom_pct FROM g WHERE prev_gmv IS NOT NULL ORDER BY mom_pct DESC LIMIT 1","WITH m AS (
+    SELECT strftime(order_date, '%Y-%m') AS ym, SUM(amount) AS gmv
+    FROM orders
+    WHERE status = '已完成'
+    GROUP BY 1
+),
+g AS (
+    SELECT ym, gmv, LAG(gmv) OVER (ORDER BY ym) AS prev_gmv
+    FROM m
+)
+SELECT ym, ROUND(gmv, 2) AS gmv, ROUND(100.0 * (gmv - prev_gmv) / NULLIF(prev_gmv, 0), 2) AS mom_growth_pct
+FROM g
+WHERE prev_gmv IS NOT NULL
+ORDER BY mom_growth_pct DESC
+LIMIT 1",,2031
+42,2024 年各渠道贡献的成交额和占比分别是多少？,True,False,"SELECT * FROM (
+SELECT channel, ROUND(SUM(amount), 2) AS gmv, ROUND(100.0 * SUM(amount) / NULLIF(SUM(SUM(amount)) OVER (), 0), 2) AS gmv_ratio_pct FROM orders WHERE status = '已完成' AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31' GROUP BY channel ORDER BY gmv DESC
+) AS _t LIMIT 2000","SELECT channel,
+       ROUND(SUM(amount), 2) AS gmv,
+       ROUND(100.0 * SUM(amount) / SUM(SUM(amount)) OVER (), 2) AS gmv_pct
+FROM orders
+WHERE status = '已完成'
+GROUP BY 1
+ORDER BY gmv DESC",,2832
+43,2024 年每个月成交额最高的三个品牌分别是哪些？成交额各是多少？,True,False,"SELECT * FROM (
+WITH brand_month AS (SELECT strftime(o.order_date, '%Y-%m') AS ym, p.brand, ROUND(SUM(o.amount), 2) AS gmv FROM orders o JOIN products p ON o.product_id = p.product_id WHERE o.status = '已完成' GROUP BY 1, 2), ranked AS (SELECT ym, brand, gmv, ROW_NUMBER() OVER (PARTITION BY ym ORDER BY gmv DESC) AS rn FROM brand_month) SELECT ym, brand, gmv FROM ranked WHERE rn <= 3 ORDER BY ym, gmv DESC
+) AS _t LIMIT 2000","WITH mb AS (
+    SELECT strftime(order_date, '%Y-%m') AS ym, brand, SUM(amount) AS gmv
+    FROM v_sales
+    WHERE status = '已完成'
+    GROUP BY 1, 2
+),
+r AS (
+    SELECT ym, brand, gmv, ROW_NUMBER() OVER (PARTITION BY ym ORDER BY gmv DESC) AS rn
+    FROM mb
+)
+SELECT ym, brand, ROUND(gmv, 2) AS gmv
+FROM r
+WHERE rn <= 3
+ORDER BY ym, rn",,2232
+44,2024 年各月成交额从高到低排名，每个月排第几、成交额是多少？,True,False,"SELECT * FROM (
+SELECT strftime(order_date, '%Y-%m') AS ym, ROUND(SUM(amount), 2) AS gmv, RANK() OVER (ORDER BY SUM(amount) DESC) AS rnk FROM orders WHERE status = '已完成' GROUP BY 1 ORDER BY gmv DESC
+) AS _t LIMIT 2000","WITH m AS (
+    SELECT strftime(order_date, '%Y-%m') AS ym, SUM(amount) AS gmv
+    FROM orders
+    WHERE status = '已完成'
+    GROUP BY 1
+)
+SELECT ym, ROUND(gmv, 2) AS gmv, ROW_NUMBER() OVER (ORDER BY gmv DESC) AS rn
+FROM m
+ORDER BY rn",,2800
+45,2024 年每个月的成交额，以及截至当月的累计成交额分别是多少？,True,False,"SELECT * FROM (
+WITH m AS (SELECT strftime(order_date, '%Y-%m') AS ym, ROUND(SUM(amount), 2) AS gmv FROM orders WHERE status = '已完成' GROUP BY 1) SELECT ym, gmv, ROUND(SUM(gmv) OVER (ORDER BY ym), 2) AS cum_gmv FROM m ORDER BY ym
+) AS _t LIMIT 2000","WITH m AS (
+    SELECT strftime(order_date, '%Y-%m') AS ym, SUM(amount) AS gmv
+    FROM orders
+    WHERE status = '已完成'
+    GROUP BY 1
+)
+SELECT ym, ROUND(gmv, 2) AS gmv, ROUND(SUM(gmv) OVER (ORDER BY ym), 2) AS cumulative_gmv
+FROM m
+ORDER BY ym",,2270

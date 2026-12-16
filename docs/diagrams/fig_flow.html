@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1120px; height: 1030px; position: relative; background: #fff;
+         font-family: "PingFang SC", "Hiragino Sans GB", sans-serif; color: #14213D; }
+  svg { position: absolute; inset: 0; }
+
+  .node {
+    position: absolute; width: 470px; height: 64px; border-radius: 10px;
+    border: 1.4px solid #B9CDF0; background: #F4F8FF;
+    display: flex; align-items: center; gap: 12px; padding: 0 16px;
+  }
+  .node .no {
+    width: 26px; height: 26px; border-radius: 8px; flex: none;
+    background: #1D4ED8; color: #fff; font-size: 13px; font-weight: 700;
+    display: grid; place-items: center;
+  }
+  .node .tx b { font-size: 15px; display: block; }
+  .node .tx i { font-style: normal; font-size: 11.5px; color: #64748B; }
+  .node.decision { border-style: dashed; border-color: #7C9BE0; background: #EEF4FF; }
+  .node.decision .no { background: #fff; color: #1D4ED8; border: 1.4px solid #1D4ED8; }
+  .node.hl { border-color: #14B8A6; background: #EFFBF7; }
+  .node.hl .no { background: #0F766E; }
+  .node.out { border-color: #CBD5E1; background: #F8FAFC; }
+  .node.out .no { background: #64748B; }
+
+  .note {
+    position: absolute; width: 348px; border-radius: 9px; padding: 10px 13px;
+    font-size: 12.4px; line-height: 1.55; color: #475569;
+    background: #FBFCFE; border: 1px dashed #CBD5E1;
+  }
+  .note b { color: #1D4ED8; font-size: 12.6px; }
+  .note.warn b { color: #B45309; }
+  .note.warn { background: #FFFBF2; border-color: #F3D9A4; }
+  .note.good b { color: #0F766E; }
+  .note.good { background: #F5FCFA; border-color: #B7E4D8; }
+</style></head>
+<body>
+
+<svg width="1120" height="1030">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="aw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <!-- 主链路 -->
+  <g stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <line x1="200" y1="88"  x2="200" y2="116"/>
+    <line x1="200" y1="184" x2="200" y2="212"/>
+    <line x1="200" y1="280" x2="200" y2="308"/>
+    <line x1="200" y1="376" x2="200" y2="404"/>
+    <line x1="200" y1="472" x2="200" y2="500"/>
+    <line x1="200" y1="568" x2="200" y2="596"/>
+    <line x1="200" y1="664" x2="200" y2="692"/>
+    <line x1="200" y1="760" x2="200" y2="788"/>
+    <line x1="200" y1="856" x2="200" y2="884"/>
+  </g>
+
+  <!-- 分支：闲聊/元信息 -->
+  <g stroke="#94A3B8" stroke-width="1.4" fill="none" marker-end="url(#a)">
+    <path d="M560 150 H620"/>
+  </g>
+  <!-- 分支：安全拦截 → 自愈注解 -->
+  <g stroke="#D97706" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#aw)">
+    <path d="M560 534 H618"/>
+  </g>
+  <!-- 分支：执行报错 → 自愈注解 -->
+  <g stroke="#D97706" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#aw)">
+    <path d="M560 632 H618"/>
+  </g>
+  <!-- 自愈后回到 SQL 生成 -->
+  <g stroke="#D97706" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#aw)">
+    <path d="M625 500 V446 H570"/>
+  </g>
+</svg>
+
+<!-- 主链路节点 -->
+<div class="node" style="left:70px; top:24px">
+  <div class="no">1</div><div class="tx"><b>用户提问</b><i>中文自然语言，可含指代与省略</i></div>
+</div>
+<div class="node decision" style="left:70px; top:120px">
+  <div class="no">2</div><div class="tx"><b>意图识别</b><i>规则命中优先，未命中交给大模型判定</i></div>
+</div>
+<div class="node" style="left:70px; top:216px">
+  <div class="no">3</div><div class="tx"><b>多轮问题改写</b><i>补全指代，继承上一轮时间与筛选条件</i></div>
+</div>
+<div class="node" style="left:70px; top:312px">
+  <div class="no">4</div><div class="tx"><b>语义层检索（RAG）</b><i>BM25 召回相关表、指标口径与少样本示例</i></div>
+</div>
+<div class="node hl" style="left:70px; top:408px">
+  <div class="no">5</div><div class="tx"><b>大模型生成 SQL</b><i>结构化 JSON：sql / chart / title / explain</i></div>
+</div>
+<div class="node decision" style="left:70px; top:504px">
+  <div class="no">6</div><div class="tx"><b>SQL 安全网关</b><i>单句 SELECT · 关键字黑名单 · 表名白名单 · 自动 LIMIT</i></div>
+</div>
+<div class="node decision" style="left:70px; top:600px">
+  <div class="no">7</div><div class="tx"><b>DuckDB 执行</b><i>只读连接 · 20 秒超时中断 · 列式向量化</i></div>
+</div>
+<div class="node" style="left:70px; top:696px">
+  <div class="no">8</div><div class="tx"><b>可视化决策</b><i>按结果形态选图，模型建议仅作参考</i></div>
+</div>
+<div class="node hl" style="left:70px; top:792px">
+  <div class="no">9</div><div class="tx"><b>洞察与追问生成</b><i>带数字的结论、可执行建议、3 个追问</i></div>
+</div>
+<div class="node out" style="left:70px; top:888px">
+  <div class="no">10</div><div class="tx"><b>SSE 流式返回前端</b><i>边算边出：SQL→图表→结论逐字呈现</i></div>
+</div>
+
+<!-- 右侧注解 -->
+<div class="note" style="left:625px; top:112px">
+  <b>闲聊 / 元信息分支</b><br>问候语直接流式回复；询问「有哪些表」时输出数据字典，不消耗 SQL 生成开销。
+</div>
+<div class="note good" style="left:625px; top:270px">
+  <b>检索上下文</b><br>① 命中表 ≤4 张，仅注入相关字段<br>② 指标口径按语义相似度取前 6 条<br>③ 少样本示例取前 3 条
+</div>
+<div class="note warn" style="left:625px; top:500px; width:348px">
+  <b>失败自愈回路（最多 2 轮）</b><br>
+  ① 安全网关拦截：把拒绝原因回灌给模型，要求重新生成合规 SQL；<br>
+  ② 数据库执行报错：把原始错误信息回灌（字段拼错、漏写 GROUP BY、除零等），模型修正后重试。
+</div>
+<div class="note good" style="left:625px; top:770px">
+  <b>图表类型</b><br>单行→指标卡；时间→折线；分类→柱状/饼图；双数值→散点；复杂→明细表。
+</div>
+
+</body></html>

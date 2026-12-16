@@ -1,0 +1,9 @@
+{
+  "id": "shuyu",
+  "name": "云途商城 · 电商经营数据",
+  "source": "内置数据集（2024 全年）",
+  "db_path": "/Users/xirunzhao/Desktop/大数据期末作业/shuyu/shuyu.duckdb",
+  "semantic_path": "/Users/xirunzhao/Desktop/大数据期末作业/shuyu/data/semantic.json",
+  "total_rows": 1600600,
+  "tables": 6
+}
