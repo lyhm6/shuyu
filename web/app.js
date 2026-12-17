@@ -2539,7 +2539,8 @@ function renderUsage(d) {
     </div>
     <div class="usage-rows">${rows.map(([k, v]) => `<div class="usage-row"><span>${k}</span><span>${v}</span></div>`).join("")}</div>
     <div class="usage-recent">${recent || '<div class="usage-empty">还没有用量记录，提一个问题试试</div>'}</div>
-    <div class="usage-tip">统计自 ${since.getMonth() + 1}/${since.getDate()} ${pad(since.getHours())}:${pad(since.getMinutes())} 服务启动起；容器重启后清零。</div>`;
+    <div class="usage-tip">统计自 ${since.getMonth() + 1}/${since.getDate()} ${pad(since.getHours())}:${pad(since.getMinutes())} 服务启动起；容器重启后清零。</div>
+    <a class="usage-link" href="/usage">打开 Token 用量页 →</a>`;
 }
 
 async function loadUsage() {

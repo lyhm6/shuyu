@@ -22,13 +22,26 @@ class LLMError(RuntimeError):
 class Usage:
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    cache_hit_tokens: int = 0
+    cache_miss_tokens: int = 0
     calls: int = 0
     latency_ms: int = 0
     _lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def add(self, u: dict, ms: int) -> None:
-        self.prompt_tokens += int(u.get("prompt_tokens") or 0)
+        prompt = int(u.get("prompt_tokens") or 0)
+        self.prompt_tokens += prompt
         self.completion_tokens += int(u.get("completion_tokens") or 0)
+        # DeepSeek 返回 prompt_cache_hit_tokens / prompt_cache_miss_tokens；
+        # 兼容 OpenAI 风格的 prompt_tokens_details.cached_tokens。
+        hit = u.get("prompt_cache_hit_tokens")
+        if hit is None:
+            hit = (u.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+        hit = int(hit or 0)
+        miss = u.get("prompt_cache_miss_tokens")
+        miss = int(miss) if miss is not None else max(prompt - hit, 0)
+        self.cache_hit_tokens += hit
+        self.cache_miss_tokens += miss
         self.calls += 1
         self.latency_ms += ms
 
@@ -40,6 +53,8 @@ class Usage:
         return {
             "prompt_tokens": self.prompt_tokens,
             "completion_tokens": self.completion_tokens,
+            "cache_hit_tokens": self.cache_hit_tokens,
+            "cache_miss_tokens": self.cache_miss_tokens,
             "total_tokens": self.total_tokens,
             "calls": self.calls,
             "llm_ms": self.latency_ms,

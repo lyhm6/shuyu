@@ -1101,6 +1101,8 @@ body:not(.is-ready) .workspace {
 .usage-item small { display: block; font-size: 10px; color: var(--faint); margin-top: 2px; }
 .usage-empty { padding: 14px 10px; text-align: center; font-size: 11px; color: var(--faint); }
 .usage-tip { padding: 6px 10px 8px; font-size: 10px; color: var(--faint); line-height: 1.6; }
+.usage-link { display: block; padding: 2px 10px 10px; font-size: 11px; color: var(--accent); }
+.usage-link:hover { text-decoration: underline; }
 
 .stream-caret {
   display: inline-block; width: 6px; height: 13px; margin-left: 2px;

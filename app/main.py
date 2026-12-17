@@ -279,6 +279,12 @@ async def showcase() -> FileResponse:
     return FileResponse(str(WEB_DIR / "showcase.html"))
 
 
+@app.get("/usage")
+async def usage_page() -> FileResponse:
+    """Token 用量监控小页面（数据来自 /api/usage）。"""
+    return FileResponse(str(WEB_DIR / "usage.html"))
+
+
 @app.get("/favicon.ico")
 async def favicon() -> JSONResponse:
     return JSONResponse({}, status_code=204)

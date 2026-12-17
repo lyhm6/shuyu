@@ -199,12 +199,15 @@ class TestUsageMonitor:
         from app.usage_monitor import UsageMonitor
         m = UsageMonitor()
         m.record("2024 年总销售额是多少？",
-                 {"prompt_tokens": 120, "completion_tokens": 30, "total_tokens": 150, "calls": 2},
+                 {"prompt_tokens": 120, "completion_tokens": 30, "total_tokens": 150, "calls": 2,
+                  "cache_hit_tokens": 90, "cache_miss_tokens": 30},
                  1234, "deepseek-chat")
         s = m.snapshot()
         assert s["totals"]["total_tokens"] == 150
         assert s["totals"]["turns"] == 1
         assert s["totals"]["calls"] == 2
+        assert s["totals"]["cache_hit_tokens"] == 90
+        assert s["cache_hit_rate"] == 75.0
         assert s["today"]["total_tokens"] == 150
         assert s["recent"][0]["question"] == "2024 年总销售额是多少？"
 
@@ -217,3 +220,12 @@ class TestUsageMonitor:
         body = r.json()
         for key in ("started_at", "totals", "today", "daily", "recent"):
             assert key in body
+
+
+    def test_usage_page(self):
+        from fastapi.testclient import TestClient
+        from app.main import app
+        client = TestClient(app)
+        r = client.get("/usage")
+        assert r.status_code == 200
+        assert "Token 用量" in r.text
