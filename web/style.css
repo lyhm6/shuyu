@@ -1085,6 +1085,23 @@ body:not(.is-ready) .workspace {
 .hist-item small { display: block; font-size: 10px; color: var(--faint); margin-top: 2px; }
 .hist-empty { padding: 18px 10px; text-align: center; font-size: 11px; color: var(--faint); }
 
+/* ============================================================ Token 用量监控 */
+.usage-pop { width: 330px; }
+.usage-hero { display: flex; gap: 8px; padding: 2px 10px 8px; }
+.usage-card { flex: 1; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); }
+.usage-card span { display: block; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.usage-card b { display: block; margin-top: 4px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.usage-rows { padding: 0 10px 4px; }
+.usage-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.usage-row span:first-child { color: var(--faint); }
+.usage-recent { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 5px; max-height: 190px; overflow: auto; }
+.usage-item { padding: 6px 10px; border-radius: 8px; font-size: 11.5px; color: var(--ink-2); line-height: 1.45; }
+.usage-item:hover { background: var(--accent-soft); }
+.usage-item b { float: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.usage-item small { display: block; font-size: 10px; color: var(--faint); margin-top: 2px; }
+.usage-empty { padding: 14px 10px; text-align: center; font-size: 11px; color: var(--faint); }
+.usage-tip { padding: 6px 10px 8px; font-size: 10px; color: var(--faint); line-height: 1.6; }
+
 .stream-caret {
   display: inline-block; width: 6px; height: 13px; margin-left: 2px;
   background: var(--accent); vertical-align: -2px; border-radius: 1px;

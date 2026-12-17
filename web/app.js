@@ -604,6 +604,7 @@ function handleEvent(ev) {
       state.meta.usage = ev.usage || null;
       state.meta.totalMs = ev.total_ms || 0;
       renderTraceMeta();
+      loadUsage();   // 刷新 Token 用量监控
       if (state.agentBubble) {
         renderInsight(state.agentBubble, state.agentBuffer, false);
       }
@@ -2501,6 +2502,68 @@ function toggleHist(show) {
   pop.classList.toggle("show", on);
   if (on) renderHistory();
 }
+
+/* ============================================================ Token 用量监控 */
+function fmtTokens(n) {
+  n = Number(n) || 0;
+  if (n >= 1e8) return (n / 1e8).toFixed(2) + " 亿";
+  if (n >= 1e4) return (n / 1e4).toFixed(1) + " 万";
+  return n.toLocaleString("zh-CN");
+}
+
+function renderUsage(d) {
+  const body = $("#usage-body");
+  if (!body) return;
+  const t = d.totals || {};
+  const td = d.today || {};
+  const label = $("#usage-label");
+  if (label) label.textContent = "Token " + fmtTokens(t.total_tokens || 0);
+  const rows = [
+    ["今日消耗", fmtTokens(td.total_tokens || 0) + " tokens"],
+    ["输入 / 输出", fmtTokens(t.prompt_tokens || 0) + " / " + fmtTokens(t.completion_tokens || 0)],
+    ["问答次数", (t.turns || 0) + " 次（模型调用 " + (t.calls || 0) + " 次）"],
+    ["平均每条", t.turns ? Math.round((t.total_tokens || 0) / t.turns).toLocaleString("zh-CN") + " tokens" : "—"],
+  ];
+  const recent = (d.recent || []).slice(0, 8).map((it) => {
+    const dd = new Date(it.ts * 1000);
+    const hh = String(dd.getHours()).padStart(2, "0");
+    const mm = String(dd.getMinutes()).padStart(2, "0");
+    return `<div class="usage-item"><b>${fmtTokens(it.total_tokens)}</b>${esc(it.question || "(无)")}<small>${hh}:${mm} · 输入 ${fmtTokens(it.prompt_tokens)} / 输出 ${fmtTokens(it.completion_tokens)} · ${it.calls || 0} 次调用 · ${it.total_ms || 0} ms</small></div>`;
+  }).join("");
+  const since = new Date((d.started_at || 0) * 1000);
+  const pad = (x) => String(x).padStart(2, "0");
+  body.innerHTML = `
+    <div class="usage-hero">
+      <div class="usage-card"><span>累计 Token</span><b>${fmtTokens(t.total_tokens || 0)}</b></div>
+      <div class="usage-card"><span>今日 Token</span><b>${fmtTokens(td.total_tokens || 0)}</b></div>
+    </div>
+    <div class="usage-rows">${rows.map(([k, v]) => `<div class="usage-row"><span>${k}</span><span>${v}</span></div>`).join("")}</div>
+    <div class="usage-recent">${recent || '<div class="usage-empty">还没有用量记录，提一个问题试试</div>'}</div>
+    <div class="usage-tip">统计自 ${since.getMonth() + 1}/${since.getDate()} ${pad(since.getHours())}:${pad(since.getMinutes())} 服务启动起；容器重启后清零。</div>`;
+}
+
+async function loadUsage() {
+  try {
+    const r = await fetch("/api/usage", { cache: "no-store" });
+    if (!r.ok) return;
+    renderUsage(await r.json());
+  } catch (e) { /* 监控面板静默失败，不影响主流程 */ }
+}
+
+function toggleUsage(show) {
+  const pop = $("#usage-pop");
+  if (!pop) return;
+  const on = show === undefined ? !pop.classList.contains("show") : show;
+  pop.classList.toggle("show", on);
+  if (on) loadUsage();
+}
+
+$("#btn-usage").onclick = (e) => { e.stopPropagation(); toggleUsage(); };
+$("#usage-pop").onclick = (e) => e.stopPropagation();
+$("#usage-refresh").onclick = (e) => { e.stopPropagation(); loadUsage(); };
+document.addEventListener("click", () => toggleUsage(false));
+setTimeout(loadUsage, 1200);
+setInterval(() => { if ($("#usage-pop").classList.contains("show")) loadUsage(); }, 20000);
 
 const intro = initIntro();
 lazyHero();

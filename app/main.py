@@ -21,6 +21,7 @@ from .datasets import get_datasets
 from .db import get_db
 from .llm import get_llm
 from .semantic import get_semantic
+from .usage_monitor import MONITOR
 
 WEB_DIR = ROOT / "web"
 
@@ -119,6 +120,12 @@ async def suggestions(dataset: str | None = None) -> dict:
 @app.get("/api/models")
 async def list_models() -> dict:
     return {"items": settings.model_list(), "default": settings.LLM_MODEL}
+
+
+@app.get("/api/usage")
+async def usage_snapshot() -> dict:
+    """Token 用量监控：累计 / 今日 / 最近记录（进程内账本，重启清零）。"""
+    return MONITOR.snapshot()
 
 
 @app.get("/api/efforts")
@@ -236,6 +243,9 @@ async def chat(request: Request) -> StreamingResponse:
                 elif ev["type"] == "insight_delta":
                     turn["insight"] += ev["text"]
                 elif ev["type"] == "done":
+                    if ev.get("usage"):
+                        MONITOR.record(question, ev.get("usage"), ev.get("total_ms") or 0,
+                                       model or settings.LLM_MODEL)
                     if turn["insight"]:
                         SESSIONS.setdefault(sid, []).append(turn)
                         if len(SESSIONS) > MAX_SESSIONS:

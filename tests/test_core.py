@@ -191,3 +191,29 @@ class TestAPI:
         r = self.client.get("/")
         assert r.status_code == 200
         assert "数语" in r.text
+
+
+# ---------------------------------------------------------------- Token 用量监控
+class TestUsageMonitor:
+    def test_record_and_snapshot(self):
+        from app.usage_monitor import UsageMonitor
+        m = UsageMonitor()
+        m.record("2024 年总销售额是多少？",
+                 {"prompt_tokens": 120, "completion_tokens": 30, "total_tokens": 150, "calls": 2},
+                 1234, "deepseek-chat")
+        s = m.snapshot()
+        assert s["totals"]["total_tokens"] == 150
+        assert s["totals"]["turns"] == 1
+        assert s["totals"]["calls"] == 2
+        assert s["today"]["total_tokens"] == 150
+        assert s["recent"][0]["question"] == "2024 年总销售额是多少？"
+
+    def test_usage_endpoint_shape(self):
+        from fastapi.testclient import TestClient
+        from app.main import app
+        client = TestClient(app)
+        r = client.get("/api/usage")
+        assert r.status_code == 200
+        body = r.json()
+        for key in ("started_at", "totals", "today", "daily", "recent"):
+            assert key in body
