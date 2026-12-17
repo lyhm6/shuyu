@@ -581,6 +581,7 @@ function handleEvent(ev) {
       break;
     case "visual":
       renderVisual(ev.visual);
+      $("#result-dot").hidden = !mobileLayout.matches || $(".app").classList.contains("show-results");
       $("#btn-png").disabled = !(ev.visual && ev.visual.option);
       showRunning("正在撰写洞察…");
       break;
@@ -624,7 +625,26 @@ function showRunning(text) {
 function hideRunning() { $("#running").classList.remove("show"); }
 
 /* ------------------------------------------------------------- 工作区 */
+const mobileLayout = matchMedia("(max-width: 1100px)");
+function selectView(view) {
+  $(".app").classList.toggle("show-results", view === "results");
+  $$(".mobile-nav button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  if (view === "results") {
+    $("#result-dot").hidden = true;
+    requestAnimationFrame(() => state.chart?.resize());
+  }
+}
+$$(".mobile-nav button").forEach(b => b.onclick = () => selectView(b.dataset.view));
+mobileLayout.addEventListener("change", () => selectView("chat"));
+document.querySelector("header").addEventListener("click", e => {
+  const trigger = e.target.closest("#pill-dataset,#pill-model,#btn-history,#btn-usage");
+  if (!trigger) return;
+  $$(".ds-pop.show,.hist-pop.show").forEach(pop => {
+    if (!trigger.parentElement.contains(pop)) pop.classList.remove("show");
+  });
+}, true);
 function resetWorkspace() {
+  $("#result-dot").hidden = true;
   state.chart?.dispose();
   state.chart = null;
   $("#chart-wrap").style.display = "none";
@@ -2528,7 +2548,7 @@ function renderUsage(d) {
     const dd = new Date(it.ts * 1000);
     const hh = String(dd.getHours()).padStart(2, "0");
     const mm = String(dd.getMinutes()).padStart(2, "0");
-    return `<div class="usage-item"><b>${fmtTokens(it.total_tokens)}</b>${esc(it.question || "(无)")}<small>${hh}:${mm} · 输入 ${fmtTokens(it.prompt_tokens)} / 输出 ${fmtTokens(it.completion_tokens)} · ${it.calls || 0} 次调用 · ${it.total_ms || 0} ms</small></div>`;
+    return `<div class="usage-item"><b>${fmtTokens(it.total_tokens)}</b>${esc(it.model || "模型调用")}<small>${hh}:${mm} · 输入 ${fmtTokens(it.prompt_tokens)} / 输出 ${fmtTokens(it.completion_tokens)} · ${it.calls || 0} 次调用 · ${it.total_ms || 0} ms</small></div>`;
   }).join("");
   const since = new Date((d.started_at || 0) * 1000);
   const pad = (x) => String(x).padStart(2, "0");

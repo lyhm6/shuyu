@@ -125,7 +125,11 @@ async def list_models() -> dict:
 @app.get("/api/usage")
 async def usage_snapshot() -> dict:
     """Token 用量监控：累计 / 今日 / 最近记录（进程内账本，重启清零）。"""
-    return MONITOR.snapshot()
+    snapshot = MONITOR.snapshot()
+    # 公网访问者共享统计数据，不能返回其他访客的问题原文。
+    snapshot["recent"] = [{k: v for k, v in row.items() if k != "question"}
+                          for row in snapshot["recent"]]
+    return snapshot
 
 
 @app.get("/api/efforts")

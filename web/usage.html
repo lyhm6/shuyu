@@ -57,7 +57,7 @@ h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 4.6vw, 
 .sec { margin: 30px 0 10px; display: flex; align-items: baseline; gap: 10px; }
 .sec h2 { font-family: var(--serif); font-weight: 500; font-size: 19px; margin: 0; }
 .sec span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
-.tablecard { overflow: hidden; }
+.tablecard { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
 th { text-align: left; padding: 9px 14px; font-weight: 500; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); border-bottom: 1px solid var(--line); white-space: nowrap; }
 td { padding: 9px 14px; border-bottom: 1px solid #F3F3EF; color: var(--ink-2); vertical-align: top; }
@@ -76,6 +76,9 @@ td.q .subq { display: block; color: var(--faint); font-size: 10.5px; margin-top:
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .page { padding: 18px 16px 50px; }
   .top nav { gap: 12px; font-size: 11px; }
+  .top { flex-wrap: wrap; }
+  .tile b, .hero-total b { overflow-wrap: anywhere; }
+  .hero-total b { font-size: clamp(26px, 7vw, 40px); }
   .hide-sm { display: none; }
 }
 </style>
@@ -125,7 +128,7 @@ td.q .subq { display: block; color: var(--faint); font-size: 10.5px; margin-top:
   <div class="card tablecard">
     <table>
       <thead><tr>
-        <th>时间</th><th>问题</th><th class="num">总量</th>
+        <th>时间</th><th>模型</th><th class="num">总量</th>
         <th class="num hide-sm">缓存读取</th><th class="num hide-sm">未缓存输入</th>
         <th class="num hide-sm">输出</th><th class="num hide-sm">耗时</th>
       </tr></thead>
@@ -185,7 +188,7 @@ function render(d) {
     const pad = (x) => String(x).padStart(2, "0");
     return `<tr>
       <td class="num">${pad(dd.getHours())}:${pad(dd.getMinutes())}</td>
-      <td class="q">${esc(it.question || "(无)")}<span class="subq">${esc(it.model || "")} · ${it.calls || 0} 次模型调用</span></td>
+      <td class="q">${esc(it.model || "—")}<span class="subq">${it.calls || 0} 次模型调用</span></td>
       <td class="num">${fmt(it.total_tokens)}</td>
       <td class="num hide-sm">${fmt(it.cache_hit_tokens)}</td>
       <td class="num hide-sm">${fmt(it.cache_miss_tokens)}</td>

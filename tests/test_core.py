@@ -229,3 +229,11 @@ class TestUsageMonitor:
         r = client.get("/usage")
         assert r.status_code == 200
         assert "Token 用量" in r.text
+
+
+def test_public_usage_excludes_questions(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app, MONITOR
+    snapshot = {"recent": [{"question": "private", "total_tokens": 42}]}
+    monkeypatch.setattr(MONITOR, "snapshot", lambda: snapshot)
+    assert TestClient(app).get("/api/usage").json()["recent"] == [{"total_tokens": 42}]

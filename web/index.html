@@ -2,10 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 <title>数语 ShuYu · 自然语言数据分析智能体</title>
 <meta name="description" content="用中文提问，直接查库出图——基于大模型与 DuckDB 的数据分析智能体">
-<link rel="stylesheet" href="/static/style.css?v=22">
+<link rel="stylesheet" href="/static/style.css?v=23">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230B0D10'/><path d='M30 64V44M50 64V32M70 64V52' stroke='white' stroke-width='9' stroke-linecap='round'/></svg>">
 </head>
 <body>
@@ -132,6 +132,10 @@
   </header>
 
   <!-- ============================== 左：对话 ============================== -->
+  <nav class="mobile-nav" aria-label="工作区切换">
+    <button aria-pressed="true" data-view="chat">对话</button>
+    <button aria-pressed="false" data-view="results">分析结果<span id="result-dot" hidden aria-label="有新结果"></span></button>
+  </nav>
   <aside class="chat">
     <div class="chat-head">
       <span class="label">对话</span>
@@ -189,7 +193,7 @@
         <div class="effort-desc" id="effort-desc">平衡速度与精度</div>
       </div>
       <div class="input-wrap">
-        <textarea id="input" rows="1" placeholder="问点什么，比如：各渠道的转化率谁最高？"></textarea>
+        <textarea id="input" rows="1" placeholder="哪个渠道转化率最高？"></textarea>
         <button class="icon-btn" id="btn-mic" title="语音输入">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
         </button>
@@ -241,7 +245,7 @@
           <div class="hero-scrim"></div>
           <div class="empty-inner">
             <h3>还没有分析结果</h3>
-            <p>在左侧提出一个问题。智能体会把中文翻译成 SQL、在百万行数据上执行，再把结果画成图。</p>
+            <p>在对话中提出一个问题。智能体会把中文翻译成 SQL、在百万行数据上执行，再把结果画成图。</p>
             <div class="empty-flow">
             <span>提问</span><i></i><span>SQL</span><i></i><span>图</span><i></i><span>结论</span>
           </div>
@@ -345,6 +349,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="/static/app.js?v=21"></script>
+<script src="/static/app.js?v=23"></script>
 </body>
 </html>
