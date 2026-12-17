@@ -401,6 +401,12 @@ body::after {
 .shot-caps span::before {
   content: ""; position: absolute; left: 0; top: 50%; width: 6px; height: 1px; background: var(--line-2);
 }
+/* 矮窗口（笔记本小屏等）：按视口高度收缩，避免 sticky 容器把标题裁掉 */
+@media (max-height: 1000px) {
+  .shot-pin { gap: 10px; }
+  .shot-head .big { font-size: clamp(26px, 5vh, 46px); }
+  .shot-stage { width: min(1180px, 88vw, 96vh); }
+}
 
 /* ============================================================ 滚动图表 */
 .chart-card {
