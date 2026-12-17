@@ -56,7 +56,7 @@ html, body {
 header {
   grid-column: 1 / -1;
   border-bottom: 0; position: relative; z-index: 40;
-  display: flex; align-items: center; gap: 14px; padding: 0 14px 0 16px;
+  display: flex; align-items: center; gap: 10px; padding: 0 14px 0 16px;
   border-bottom: 1px solid var(--line);
   background: rgba(255, 255, 255, .78);
   backdrop-filter: saturate(180%) blur(14px);
@@ -68,60 +68,100 @@ header::after {
   opacity: .9;
 }
 
-.brand { display: flex; align-items: center; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 9px; flex: none; white-space: nowrap; }
 .logo {
-  width: 24px; height: 24px; border-radius: 6px; background: var(--ink);
+  width: 27px; height: 27px; border-radius: 8px; background: var(--ink);
   display: grid; place-items: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 2px rgba(11, 13, 16, .25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 2px 5px rgba(11, 13, 16, .22);
 }
-.logo svg { width: 14px; height: 14px; }
+.logo svg { width: 15px; height: 15px; }
 .brand-name {
-  display: flex; align-items: baseline; gap: 6px;
-  font-size: 14px; font-weight: 600; letter-spacing: -.012em;
+  display: flex; align-items: baseline; gap: 6px; white-space: nowrap;
+  font-size: 15px; font-weight: 600; letter-spacing: -.015em;
 }
 .brand-name span {
-  font-size: 10px; font-weight: 500; color: var(--faint);
-  letter-spacing: .11em; text-transform: uppercase;
+  font-size: 9.5px; font-weight: 500; color: var(--faint);
+  letter-spacing: .16em; text-transform: uppercase;
 }
 
-.header-meta { display: flex; align-items: center; gap: 4px; margin-left: 4px; }
+.header-meta { display: flex; align-items: center; gap: 6px; margin-left: 6px; min-width: 0; }
 .meta-text {
-  font-size: 11.5px; color: var(--faint); padding: 0 4px;
-  letter-spacing: .01em; white-space: nowrap;
+  font-size: 11px; color: var(--muted); padding: 5px 10px;
+  letter-spacing: .02em; white-space: nowrap;
+  background: var(--surface-2); border-radius: 999px;
 }
-.header-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
-.divider-v { width: 1px; height: 14px; background: var(--line-2); margin: 0 4px; }
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 2px; flex: none; }
+.divider-v { width: 1px; height: 16px; background: var(--line); margin: 0 6px; }
 
 .status {
   display: inline-flex; align-items: center; gap: 6px;
-  font-size: 11.5px; color: var(--faint); padding: 0 6px; white-space: nowrap;
+  font-size: 11px; color: #2F6B4F; padding: 4px 10px 4px 9px; white-space: nowrap;
+  background: #F2FAF5; border: 1px solid #DCEDE3; border-radius: 999px;
+  letter-spacing: .01em;
 }
 .status i {
   width: 5px; height: 5px; border-radius: 50%; background: #12A150;
-  box-shadow: 0 0 0 2.5px rgba(18, 161, 80, .12);
+  box-shadow: 0 0 0 2.5px rgba(18, 161, 80, .14);
 }
 
-/* 通用控件：30px 高、7px 圆角、只在 hover 出现边框 */
+/* 通用控件：30px 高、9px 圆角、发丝边框 + 极轻悬浮 */
 .ctl {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 28px; padding: 0 9px; border-radius: var(--r-ctl);
-  border: 1px solid var(--line-2); background: var(--surface);
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 30px; padding: 0 11px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--surface);
   font: inherit; font-size: 12px; color: var(--ink-2); cursor: pointer;
-  transition: background .13s, border-color .13s, color .13s;
-  white-space: nowrap; box-shadow: var(--shadow-1);
+  transition: background .14s, border-color .14s, color .14s, box-shadow .14s;
+  white-space: nowrap; box-shadow: 0 1px 2px rgba(11, 13, 16, .04);
+  text-decoration: none;
 }
-.ctl:hover { background: var(--surface-2); border-color: #CFCFC9; color: var(--ink); }
+.ctl:hover { background: #fff; border-color: #C9C9C2; color: var(--ink); box-shadow: 0 2px 6px rgba(11, 13, 16, .07); }
+.ctl:active { transform: translateY(.5px); }
 .ctl.ghost {
   border-color: transparent; background: transparent; box-shadow: none; color: var(--muted);
-  height: 28px;
+  height: 30px; padding: 0 9px; border-radius: 8px;
 }
-.ctl.ghost:hover { background: var(--hover); color: var(--ink); }
+.ctl.ghost:hover { background: var(--hover); color: var(--ink); box-shadow: none; }
 .ctl:disabled { opacity: .38; cursor: default; background: transparent; border-color: transparent; }
-.ctl svg { opacity: .72; }
-.ctl .dot { width: 5px; height: 5px; border-radius: 1px; background: #12A150; }
+.ctl svg { opacity: .72; flex: none; }
+.ctl .dot { width: 6px; height: 6px; border-radius: 50%; background: #12A150; box-shadow: 0 0 0 2.5px rgba(18, 161, 80, .14); }
 .ctl .num { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 11.5px; }
 .sep-dot {
   width: 2px; height: 2px; border-radius: 50%; background: var(--line-2); margin: 0 1px;
+}
+
+/* 数据源 / 模型：胶囊形主选择器 */
+#pill-dataset, #pill-model { border-radius: 999px; padding: 0 11px; }
+#pill-dataset:hover, #pill-model:hover { border-color: #C9C9C2; background: #fff; }
+
+/* Token 监控入口：胶囊 + 等宽数字 */
+#btn-usage {
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  color: var(--ink-2); padding: 0 11px; box-shadow: 0 1px 2px rgba(11, 13, 16, .04);
+  font-variant-numeric: tabular-nums;
+}
+#btn-usage:hover { border-color: #C9C9C2; background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(11, 13, 16, .07); }
+
+/* 新对话：唯一的主操作按钮 */
+#btn-reset {
+  color: var(--ink); border: 1px solid var(--line); background: var(--surface);
+  border-radius: 999px; padding: 0 12px; box-shadow: 0 1px 2px rgba(11, 13, 16, .04);
+}
+#btn-reset:hover { border-color: var(--ink); background: #fff; }
+
+/* 窄屏：按优先级收起次要信息，保证品牌名不换行 */
+@media (max-width: 1280px) {
+  .meta-text { display: none; }
+}
+@media (max-width: 1180px) {
+  .status, .divider-v { display: none; }
+}
+@media (max-width: 1060px) {
+  .brand-name span { display: none; }
+  .ctl { padding: 0 9px; gap: 5px; }
+  .header-meta { gap: 4px; margin-left: 2px; }
+}
+@media (max-width: 940px) {
+  #btn-history { display: none; }
 }
 
 /* ---------------------------------------------------------------- 左栏 */
