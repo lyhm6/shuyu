@@ -301,7 +301,7 @@ def build_cover(doc):
         doc.add_paragraph()
 
     # 信息表
-    info = [("班　　级", CLASS_NAME), ("学　　号", SID), ("姓　　名", STUDENT),
+    info = [("班　　级", CLASS_NAME), ("学　　号", SID), ("姓　　名", f"{MEMBER} {STUDENT}"),
             ("组　　长", STUDENT), ("组　员1", MEMBER), ("组　员2", "")]
     t = doc.add_table(rows=len(info), cols=2)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
