@@ -34,6 +34,7 @@ OUT = ROOT / "docs" / "大数据导论结课报告-数语.docx"
 
 TITLE = "「数语」——自然语言数据分析智能体"
 STUDENT = "席润钊"
+MEMBER = "李雅晟"
 SID = "312620021112"
 CLASS_NAME = "大数据2611"
 TEACHER = "刘小燕"
@@ -301,7 +302,7 @@ def build_cover(doc):
 
     # 信息表
     info = [("班　　级", CLASS_NAME), ("学　　号", SID), ("姓　　名", STUDENT),
-            ("组　　长", STUDENT), ("组　员1", ""), ("组　员2", "")]
+            ("组　　长", STUDENT), ("组　员1", MEMBER), ("组　员2", "")]
     t = doc.add_table(rows=len(info), cols=2)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     for i, (k, v) in enumerate(info):
