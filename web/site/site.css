@@ -1,0 +1,873 @@
+/* ============================================================================
+   数语 · 个人站 —— site.css
+   ----------------------------------------------------------------------------
+   气质：editorial 纸质杂志感。宋体大标题 / 发丝线 / 大量留白 / 单一强调色。
+   与 showcase.css 同源审美，但服务于「个人站」：更静、更纸、更克制。
+
+   结构目录（按文件顺序）：
+     01 设计令牌 ......... SPEC §1，:root 亮色 + html[data-theme=dark] 暗色
+     02 重置与基底 ....... body 纸感纹理（45° 细纹 + radial 微光）
+     03 布局助手 ......... .wrap / .wrap-narrow / main
+     04 阅读进度条 ....... .progress #prog（scaleX 0→1，site.js 驱动）
+     05 顶部导航 ......... .nav .brand .mark .nav-links .nav-cta .theme-btn
+                           含 .nav.scrolled 与 [data-nav].active
+     06 Hero ............. .hero(网格线背景) .kicker .display .lede .btn
+     07 章节头 ........... .sec .sec-alt .sec-head .sec-no .sec-line .sec-name
+     08 头条文章卡 ....... .feat .feat-num .feat-body .feat-title .feat-summary
+                           .feat-meta .feat-go
+     09 文章行列表 ....... .post-list .post-row(-title/-tags/-arrow)
+     10 项目卡 ........... .proj-card .proj-no（含卡内指标小表）
+     11 页头 ............. .page-head（列表/项目/关于页共用）
+     12 文章页 ........... .post .post-head .post-title .post-meta
+     13 正文排版 ......... .post-body：首字下沉 / h2 圆点 / blockquote /
+                           表格发丝线 / pre.codehilite 容器 / 列表 / 图 / hr
+                           （token 颜色归 highlight.css，这里只写容器）
+     14 文内导航 ......... .post-nav .prev .next / .post-back
+     15 关于页 ........... .about-grid .avatar-tile .about-body .chip
+     16 页脚 ............. .site-foot .foot-grid .foot-brand .foot-links .foot-copy
+     17 滚动入场 ......... .rv / .rv.in + stagger + prefers-reduced-motion
+     18 响应式 ........... 1100px / 720px 两档断点（SPEC §0）
+     19 细节修订 ......... 焦点 / 选区 / 滚动条 / 打印
+
+   约定：
+     - 全站颜色一律引用 CSS 变量；rgba 字面量只允许出现在 §01 令牌块内
+       （阴影 / 半透明衍生色），正文区零硬编码色值。
+     - 交互过渡统一 160–260ms · cubic-bezier(.16,1,.3,1)（SPEC §5）；
+       .rv 入场为一次性动效，沿用同一曲线、时长放宽至 780ms。
+     - 零依赖：无框架、无外链字体、无外链图标。
+   ========================================================================== */
+
+
+/* ============================================================================
+   01 · 设计令牌（SPEC §1）
+   ========================================================================== */
+:root {
+  /* —— SPEC 规定的基础令牌（亮色）—— */
+  --bg:          #FAF9F7;
+  --surface:     #FFFFFF;
+  --ink:         #14161A;
+  --ink-2:       #33383F;
+  --muted:       #6E7278;
+  --faint:       #A3A7AD;
+  --line:        #E7E5E0;
+  --line-2:      #DBD9D3;
+  --accent:      #1A5CE0;
+  --accent-soft: #F2F5FD;
+
+  /* —— 字族 —— */
+  --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+  --sans:  "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+  --mono:  "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* —— 衍生令牌（亮色）：半透明 / 渐变用色，全部集中在此定义 —— */
+  --accent-fg:   #FFFFFF;                  /* accent 实底上的文字 */
+  --accent-wash: rgba(26, 92, 224, .13);   /* display em 底部衬线 / 高亮底 */
+  --accent-glow: rgba(26, 92, 224, .10);   /* 按钮 hover 外扩阴影 */
+  --grid-line:   rgba(20, 22, 26, .045);   /* hero 网格线 */
+  --grain:       rgba(20, 22, 26, .022);   /* body 45° 纸纹 */
+  --glow:        rgba(26, 92, 224, .055);  /* body 顶部微光 */
+  --alt-bg:      #F5F3EE;                  /* .sec-alt 交替底色（暖一档） */
+  --nav-bg:      rgba(250, 249, 247, .72); /* 导航初始 */
+  --nav-bg-2:    rgba(250, 249, 247, .92); /* 导航 scrolled */
+  --code-bg:     #F4F2ED;                  /* 代码块底（比 surface 深一档） */
+  --code-line:   #E5E2DA;                  /* 代码块描边 */
+  --tip-bg:      #FFFFFF;
+  --shadow-sm:   0 1px 2px rgba(20,22,26,.04), 0 4px 14px -10px rgba(20,22,26,.10);
+  --shadow-md:   0 2px 6px rgba(20,22,26,.05), 0 22px 44px -26px rgba(20,22,26,.24);
+  --shadow-lg:   0 30px 70px -40px rgba(20,22,26,.34);
+
+  /* —— 运动令牌（SPEC §5：交互过渡 160–260ms）—— */
+  --ease:     cubic-bezier(.16, 1, .3, 1);
+  --t-1: 160ms;                            /* 快速：颜色 / 边框 */
+  --t-2: 210ms;                            /* 默认：位移 / 按钮 */
+  --t-3: 260ms;                            /* 慢速：卡片 / 导航 */
+  --t-reveal: 780ms;                       /* .rv 入场专用（同一曲线） */
+
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  /* —— SPEC §1 暗色覆盖 —— */
+  --bg:          #0D0F12;
+  --surface:     #14171B;
+  --ink:         #EDEDEA;
+  --ink-2:       #C9CCD1;
+  --muted:       #9AA0A8;
+  --faint:       #6E7278;
+  --line:        #262A30;
+  --line-2:      #343941;
+  --accent:      #6E9BFF;
+  --accent-soft: rgba(110, 155, 255, .10);
+
+  /* —— 衍生令牌（暗色）：对比度按 SPEC §5 自查过 —— */
+  --accent-fg:   #0D0F12;                  /* 暗色下 accent 变亮，前景转深墨 */
+  --accent-wash: rgba(110, 155, 255, .16);
+  --accent-glow: rgba(110, 155, 255, .16);
+  --grid-line:   rgba(237, 237, 234, .05);
+  --grain:       rgba(237, 237, 234, .018);
+  --glow:        rgba(110, 155, 255, .07);
+  --alt-bg:      #101318;
+  --nav-bg:      rgba(13, 15, 18, .72);
+  --nav-bg-2:    rgba(13, 15, 18, .92);
+  --code-bg:     #101317;                  /* 比 surface 更深，代码块内凹 */
+  --code-line:   #22262C;
+  --tip-bg:      #14171B;
+  --shadow-sm:   0 1px 2px rgba(0,0,0,.45), 0 4px 14px -10px rgba(0,0,0,.6);
+  --shadow-md:   0 2px 6px rgba(0,0,0,.5), 0 22px 44px -26px rgba(0,0,0,.75);
+  --shadow-lg:   0 30px 70px -40px rgba(0,0,0,.85);
+}
+
+
+/* ============================================================================
+   02 · 重置与基底
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.75;
+  color: var(--ink); overflow-x: hidden;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  /* 纸感：45° 极细纹理 + 顶部偏右一团 radial 微光，叠在 --bg 上，克制 */
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 540px at 74% -90px, var(--glow), transparent 66%),
+    repeating-linear-gradient(45deg,
+      var(--grain) 0, var(--grain) 1px, transparent 1px, transparent 6px);
+  background-attachment: fixed, scroll;
+  transition: background-color var(--t-3) var(--ease), color var(--t-3) var(--ease);
+}
+
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol, dl, dd, pre { margin: 0; }
+a { color: inherit; text-decoration: none; }
+img, svg, video { max-width: 100%; }
+table { border-collapse: collapse; }
+code, kbd, samp, pre { font-family: var(--mono); }
+
+button {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+}
+
+
+/* ============================================================================
+   03 · 布局助手
+   ========================================================================== */
+.wrap       { width: min(1140px, 90vw); margin-inline: auto; }
+.wrap-narrow{ width: min(740px, 92vw); margin-inline: auto; }
+main { display: block; position: relative; z-index: 1; }  /* 浮在 body 纹理之上 */
+
+
+/* ============================================================================
+   04 · 阅读进度条（site.js 设 #prog 的 transform: scaleX）
+   ========================================================================== */
+.progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 90;
+  pointer-events: none; background: var(--line); opacity: .55;
+}
+.progress i {
+  display: block; width: 100%; height: 100%; background: var(--accent);
+  transform: scaleX(0); transform-origin: 0 50%; will-change: transform;
+}
+
+
+/* ============================================================================
+   05 · 顶部导航
+   ========================================================================== */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+  transition: background-color var(--t-3) var(--ease),
+              border-color var(--t-3) var(--ease),
+              box-shadow var(--t-3) var(--ease);
+}
+/* site.js 在页面滚动后加 .scrolled：落底发丝线 + 更实的底 */
+.nav.scrolled { background: var(--nav-bg-2); border-bottom-color: var(--line); box-shadow: var(--shadow-sm); }
+
+.nav-inner { display: flex; align-items: center; gap: 28px; height: 72px; }
+
+/* —— 品牌 —— */
+.brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); transition: opacity var(--t-1) var(--ease); }
+.brand:hover { opacity: .82; }
+
+/* 印记方块：宋体「席」字，墨底反白（暗色主题自动反转，对比自查过） */
+.mark {
+  flex: none; width: 30px; height: 30px; border-radius: 8px;
+  display: grid; place-items: center;
+  background: var(--ink); color: var(--bg);
+  font-family: var(--serif); font-size: 15px; font-weight: 600; line-height: 1;
+  transition: background-color var(--t-2) var(--ease), color var(--t-2) var(--ease);
+}
+.brand:hover .mark { background: var(--accent); color: var(--accent-fg); }
+
+.brand-name {
+  font-family: var(--serif); font-size: 16.5px; font-weight: 600;
+  letter-spacing: .05em; line-height: 1; white-space: nowrap;
+  display: inline-flex; align-items: baseline; gap: 8px;
+}
+.brand-name em {
+  font-family: var(--sans); font-style: normal; font-size: 8.5px; font-weight: 500;
+  letter-spacing: .28em; color: var(--faint); text-transform: uppercase;
+}
+
+/* —— 链接组 —— */
+.nav-links { display: flex; align-items: center; gap: 28px; margin-left: auto; }
+.nav-links > a {
+  position: relative; font-size: 13px; letter-spacing: .05em;
+  color: var(--muted); padding: 6px 0; white-space: nowrap;
+  transition: color var(--t-1) var(--ease);
+}
+/* hover 发丝下划线：从左往右抽出来 */
+.nav-links > a:not(.nav-cta)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--ink); transform: scaleX(0); transform-origin: left center;
+  transition: transform var(--t-2) var(--ease), background-color var(--t-2) var(--ease);
+}
+.nav-links > a:hover { color: var(--ink); }
+.nav-links > a:hover:not(.nav-cta)::after { transform: scaleX(1); }
+
+/* site.js 按 pathname 高亮当前栏目 */
+.nav-links [data-nav].active { color: var(--ink); }
+.nav-links a:not(.nav-cta)[data-nav].active::after {
+  transform: scaleX(1); background: var(--accent); height: 2px; bottom: -1px;
+}
+
+/* —— 数语入口胶囊 —— */
+.nav-cta {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12.5px; letter-spacing: .04em; color: var(--ink);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 16px;
+  background: var(--surface);
+  transition: background-color var(--t-2) var(--ease), border-color var(--t-2) var(--ease),
+              color var(--t-2) var(--ease), box-shadow var(--t-2) var(--ease);
+}
+.nav-cta:hover, .nav-cta[data-nav].active {
+  background: var(--accent); border-color: var(--accent);
+  color: var(--accent-fg); box-shadow: 0 8px 18px -10px var(--accent-glow);
+}
+
+/* —— 主题切换钮 —— */
+.theme-btn {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--line-2); display: grid; place-items: center;
+  color: var(--ink-2); background: var(--surface);
+  transition: color var(--t-1) var(--ease), border-color var(--t-1) var(--ease),
+              transform var(--t-2) var(--ease);
+}
+.theme-btn:hover { color: var(--accent); border-color: var(--accent); transform: rotate(18deg); }
+.theme-btn svg { width: 15px; height: 15px; display: block; }
+/* 亮色显月亮（点了进暗色），暗色显太阳 */
+.theme-btn .i-sun  { display: none; }
+.theme-btn .i-moon { display: block; }
+html[data-theme="dark"] .theme-btn .i-sun  { display: block; }
+html[data-theme="dark"] .theme-btn .i-moon { display: none; }
+
+
+/* ============================================================================
+   06 · Hero
+   ========================================================================== */
+.hero { position: relative; padding: clamp(160px, 24vh, 236px) 0 clamp(96px, 15vh, 152px); overflow: hidden; }
+
+/* 极淡网格线，向四周晕开（参考 showcase .how::before，但用主题变量） */
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 76px 76px;
+  -webkit-mask-image: radial-gradient(82% 68% at 50% 32%, #000 20%, transparent 80%);
+  mask-image: radial-gradient(82% 68% at 50% 32%, #000 20%, transparent 80%);
+}
+/* 右上角一团若有似无的强调色微光 */
+.hero::after {
+  content: ""; position: absolute; top: -160px; right: -120px;
+  width: 560px; height: 560px; pointer-events: none; opacity: .7;
+  background: radial-gradient(closest-side, var(--accent-wash), transparent 72%);
+}
+.hero .wrap { position: relative; z-index: 2; }
+
+.kicker {
+  font-size: 10.5px; font-weight: 500; letter-spacing: .32em;
+  text-transform: uppercase; color: var(--faint); margin: 0 0 28px;
+}
+
+/* 巨幅宋体标题（SPEC §5） */
+.display {
+  font-family: var(--serif); font-weight: 600;
+  font-size: clamp(44px, 7vw, 84px); line-height: 1.12; letter-spacing: -.03em;
+  color: var(--ink); margin: 0; text-wrap: balance;
+}
+.display small, .display.small { font-size: clamp(34px, 5vw, 58px); }
+
+/* em：accent 字色 + 底部一条 8px 半透明 highlight */
+.display em {
+  font-style: normal; color: var(--accent); padding: 0 .06em;
+  background: linear-gradient(180deg, transparent calc(100% - 8px), var(--accent-wash) calc(100% - 8px));
+}
+
+.lede {
+  margin-top: 32px; font-size: clamp(13.5px, 1.2vw, 15px);
+  line-height: 2.05; color: var(--muted); max-width: 46ch;
+}
+
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 40px; }
+
+/* —— 通用按钮 —— */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500; letter-spacing: .02em;
+  padding: 13px 24px; border-radius: 8px; border: 1px solid transparent;
+  transition: background-color var(--t-2) var(--ease), border-color var(--t-2) var(--ease),
+              color var(--t-2) var(--ease), transform var(--t-2) var(--ease),
+              box-shadow var(--t-2) var(--ease);
+}
+.btn.solid { background: var(--accent); color: var(--accent-fg); }
+.btn.solid:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -16px var(--accent-glow), var(--shadow-sm); }
+.btn.ghost { color: var(--ink-2); border-color: var(--line-2); background: var(--surface); }
+.btn.ghost:hover { border-color: var(--ink-2); color: var(--ink); transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+
+
+/* ============================================================================
+   07 · 章节与章节头
+   ========================================================================== */
+.sec { padding: 96px 0; position: relative; z-index: 1; }
+
+/* 交替幕：比正文底暖一档，上下落发丝线 */
+.sec-alt {
+  background: var(--alt-bg);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+
+.sec-head { display: flex; align-items: center; gap: 16px; margin: 0 0 40px; }
+.sec-no   { font-family: var(--serif); font-size: 12px; font-weight: 600; letter-spacing: .18em; color: var(--muted); }
+.sec-line { flex: 1; height: 1px; background: var(--line); }
+.sec-name { font-size: 10.5px; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+
+
+/* ============================================================================
+   08 · 头条文章卡 .feat
+   ========================================================================== */
+.feat {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 30px;
+  align-items: start; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 14px; padding: 38px 42px;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--t-3) var(--ease), border-color var(--t-3) var(--ease),
+              box-shadow var(--t-3) var(--ease);
+}
+.feat:hover { transform: translateY(-4px); border-color: var(--line-2); box-shadow: var(--shadow-md); }
+
+/* 幽灵大号编号 */
+.feat-num {
+  font-family: var(--serif); font-style: normal; font-size: 46px; line-height: 1;
+  font-weight: 600; letter-spacing: -.02em; color: var(--line-2);
+  transition: color var(--t-2) var(--ease), opacity var(--t-2) var(--ease);
+}
+.feat:hover .feat-num { color: var(--accent); opacity: .3; }
+
+.feat-body    { min-width: 0; }
+.feat-title   {
+  font-family: var(--serif); font-size: 25px; font-weight: 600; line-height: 1.42;
+  letter-spacing: -.01em; color: var(--ink); margin-bottom: 12px;
+  transition: color var(--t-1) var(--ease);
+}
+.feat:hover .feat-title { color: var(--accent); }
+.feat-summary { font-size: 13.5px; line-height: 1.95; color: var(--muted); margin-bottom: 16px; max-width: 62ch; }
+.feat-meta    { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+.feat-go {
+  align-self: center; white-space: nowrap; font-size: 12px; letter-spacing: .06em;
+  color: var(--accent); border: 1px solid var(--line-2); border-radius: 999px;
+  padding: 9px 16px; background: var(--bg);
+  transition: background-color var(--t-2) var(--ease), color var(--t-2) var(--ease),
+              border-color var(--t-2) var(--ease);
+}
+.feat:hover .feat-go { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+
+/* ============================================================================
+   09 · 文章行列表 .post-row（SPEC §5 关键排版）
+   ========================================================================== */
+.post-list { margin-top: 30px; border-top: 1px solid var(--line-2); }
+
+.post-row {
+  display: grid; grid-template-columns: 88px minmax(0, 1fr) auto 24px;
+  align-items: center; column-gap: 20px; min-height: 56px;
+  /* 常驻 2px 透明左边框 + 内边距补偿：hover 出现 accent 竖线时零抖动 */
+  border-left: 2px solid transparent; padding: 6px 16px;
+  border-bottom: 1px solid var(--line);
+  transition: background-color var(--t-2) var(--ease), border-left-color var(--t-2) var(--ease);
+}
+.post-row time {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em;
+  color: var(--faint); font-variant-numeric: tabular-nums;
+  transition: color var(--t-1) var(--ease);
+}
+.post-row-title {
+  font-size: 14.5px; letter-spacing: .01em; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: color var(--t-1) var(--ease);
+}
+.post-row-tags  { font-size: 11px; letter-spacing: .06em; color: var(--faint); white-space: nowrap; transition: color var(--t-1) var(--ease); }
+.post-row-arrow { justify-self: end; font-size: 14px; color: var(--faint); transition: transform var(--t-2) var(--ease), color var(--t-1) var(--ease); }
+
+/* hover：整行左侧 2px accent 竖线 · 标题变 accent · 箭头右移 4px */
+.post-row:hover { background: var(--accent-soft); border-left-color: var(--accent); }
+.post-row:hover .post-row-title { color: var(--accent); }
+.post-row:hover time { color: var(--ink-2); }
+.post-row:hover .post-row-arrow { transform: translateX(4px); color: var(--accent); }
+
+
+/* ============================================================================
+   10 · 项目卡 .proj-card
+   ========================================================================== */
+.proj-card {
+  position: relative; display: block; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px; padding: 30px 30px 26px;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--t-3) var(--ease), border-color var(--t-3) var(--ease),
+              box-shadow var(--t-3) var(--ease);
+}
+.proj-card + .proj-card { margin-top: 20px; }
+.proj-card:hover { transform: translateY(-4px); border-color: var(--line-2); box-shadow: var(--shadow-md); }
+
+.proj-no {
+  font-family: var(--serif); font-style: normal; font-size: 11.5px; font-weight: 600;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--faint);
+  transition: color var(--t-1) var(--ease);
+}
+.proj-card:hover .proj-no { color: var(--accent); }
+
+.proj-card h3 { font-family: var(--serif); font-size: 19.5px; font-weight: 600; letter-spacing: -.005em; color: var(--ink); margin: 14px 0 10px; }
+.proj-card p  { font-size: 13px; line-height: 1.9; color: var(--muted); max-width: 40ch; }
+
+.proj-card > span {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 18px;
+  font-size: 12px; letter-spacing: .06em; color: var(--accent);
+}
+.proj-card > span::after {
+  content: ""; width: 14px; height: 1px; background: var(--accent); opacity: .5;
+  transition: width var(--t-2) var(--ease), opacity var(--t-2) var(--ease);
+}
+.proj-card:hover > span::after { width: 26px; opacity: 1; }
+
+/* 卡内指标小表（数语卡：160 万行 / 95.6% / 2.25s） */
+.proj-card table { width: 100%; margin: 18px 0 2px; font-size: 12px; }
+.proj-card th, .proj-card td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.proj-card th { font-size: 9.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.proj-card td { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.proj-card tr:last-child td { border-bottom: 0; }
+
+
+/* ============================================================================
+   11 · 页头 .page-head（/blog、/projects、/about 共用）
+   ========================================================================== */
+.page-head { padding: clamp(140px, 20vh, 190px) 0 56px; border-bottom: 1px solid var(--line); }
+.page-head .kicker { margin-bottom: 20px; }
+.page-head .display, .page-head .display.small { margin-bottom: 16px; }
+.page-head .lede { margin-top: 0; max-width: 40ch; }
+
+
+/* ============================================================================
+   12 · 文章页骨架
+   ========================================================================== */
+.post { padding: clamp(140px, 18vh, 180px) 0 110px; }
+
+.post-head { padding-bottom: 34px; border-bottom: 1px solid var(--line); margin-bottom: 46px; }
+.post-head .kicker { margin-bottom: 18px; letter-spacing: .18em; }
+
+.post-title {
+  font-family: var(--serif); font-size: clamp(29px, 4.6vw, 46px); font-weight: 600;
+  line-height: 1.3; letter-spacing: -.02em; color: var(--ink);
+  margin-bottom: 22px; text-wrap: balance;
+}
+
+.post-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em;
+  color: var(--faint); font-variant-numeric: tabular-nums;
+}
+.post-meta span { color: var(--line-2); }   /* 分隔点弱化 */
+.post-meta time { color: var(--muted); }
+
+
+/* ============================================================================
+   13 · 正文排版 .post-body（SPEC §5 逐条）
+   ========================================================================== */
+.post-body { font-family: var(--serif); font-size: 15.5px; line-height: 1.95; color: var(--ink-2); }
+.post-body > * + * { margin-top: .9em; }
+
+.post-body h2, .post-body h3, .post-body h4 { color: var(--ink); font-weight: 600; scroll-margin-top: 96px; }
+
+/* h2：上方 2.2em，先落一颗 accent 小圆点 */
+.post-body h2 { font-size: 22px; line-height: 1.5; margin-top: 2.2em; }
+.post-body h2::before {
+  content: ""; display: block; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent); margin-bottom: 16px;
+}
+.post-body h3 { font-size: 18px; margin-top: 1.8em; }
+.post-body h4 { font-size: 16px; margin-top: 1.5em; }
+
+.post-body p { margin: 1.2em 0; }
+.post-body p:first-child { margin-top: 0; }
+
+/* 首段首字下沉：约 3 行高，宋体 accent */
+.post-body > p:first-child::first-letter {
+  float: left; font-family: var(--serif); font-size: 4em; line-height: .82;
+  font-weight: 600; color: var(--accent); padding: .06em .14em 0 0;
+}
+
+.post-body a {
+  color: var(--ink); text-decoration: underline;
+  text-decoration-color: var(--line-2); text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color var(--t-1) var(--ease), text-decoration-color var(--t-1) var(--ease);
+}
+.post-body a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+/* 引用：左 2px accent 竖线 + 宋体斜体 */
+.post-body blockquote { margin: 2em 0; padding: 2px 0 2px 24px; border-left: 2px solid var(--accent); font-style: italic; color: var(--ink); }
+.post-body blockquote p { margin: .7em 0; }
+.post-body blockquote footer, .post-body blockquote cite { font-size: 12.5px; font-style: normal; color: var(--faint); letter-spacing: .04em; }
+
+/* 列表 */
+.post-body ul, .post-body ol { margin: 1.4em 0; padding-left: 1.6em; }
+.post-body li { margin: .45em 0; padding-left: .2em; }
+.post-body li::marker { color: var(--accent); font-size: .85em; }
+.post-body ul ul, .post-body ol ol, .post-body ul ol, .post-body ol ul { margin: .4em 0; }
+
+/* 表格：发丝线网格 */
+.post-body table { width: 100%; margin: 2em 0; font-family: var(--sans); font-size: 13px; }
+.post-body th {
+  font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  text-align: left; color: var(--muted); padding: 10px 14px;
+  border-bottom: 1px solid var(--line-2); white-space: nowrap;
+}
+.post-body td {
+  padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--ink-2);
+  overflow-wrap: break-word; font-variant-numeric: tabular-nums;
+}
+.post-body tbody tr { transition: background-color var(--t-1) var(--ease); }
+.post-body tbody tr:hover { background: var(--accent-soft); }
+.post-body tr:last-child td { border-bottom-color: var(--line-2); }
+
+/* 代码 */
+.post-body code {
+  font-size: 13px; background: var(--accent-soft); border: 1px solid var(--line);
+  border-radius: 5px; padding: 1.5px 6px; color: var(--ink);
+}
+/* pre 块：圆角 10px · 横向滚动 · 13px mono（SPEC §5） */
+.post-body pre { margin: 1.9em 0; font-family: var(--mono); }
+.post-body pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+/* .codehilite 容器（token 配色归 highlight.css，这里只写盒子） */
+.codehilite, .post-body .codehilite {
+  background: var(--code-bg); border: 1px solid var(--code-line); border-radius: 10px;
+  padding: 20px 22px; overflow-x: auto;
+  font-family: var(--mono); font-size: 13px; line-height: 1.85; tab-size: 4;
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+.codehilite pre  { margin: 0; }
+.codehilite code { background: none; border: 0; padding: 0; }
+
+/* 图片 */
+.post-body img {
+  display: block; max-width: 100%; height: auto; margin: 2.2em auto;
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-sm);
+}
+.post-body figure { margin: 2.2em 0; }
+.post-body figcaption { margin-top: 12px; font-family: var(--sans); font-size: 11.5px; letter-spacing: .06em; color: var(--faint); text-align: center; }
+
+/* 分隔线：三枚小菱形，编辑感收尾 */
+.post-body hr { border: 0; margin: 2.8em 0; }
+.post-body hr::before {
+  content: "◆ ◆ ◆"; display: block; text-align: center; font-size: 7px;
+  letter-spacing: 1.1em; text-indent: 1.1em; color: var(--line-2);
+}
+
+/* kbd */
+.post-body kbd {
+  font-size: 11px; border: 1px solid var(--line-2); border-bottom-width: 2px;
+  border-radius: 4px; padding: 1px 6px; background: var(--surface); color: var(--ink-2);
+}
+
+
+/* ============================================================================
+   14 · 文内导航
+   ========================================================================== */
+.post-nav {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  margin-top: 72px; padding-top: 30px; border-top: 1px solid var(--line);
+}
+.post-nav a {
+  flex: 1; min-width: 0; font-family: var(--serif); font-size: 15px; line-height: 1.6;
+  color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  transition: color var(--t-1) var(--ease), transform var(--t-2) var(--ease);
+}
+.post-nav a.prev:hover { color: var(--accent); transform: translateX(-4px); }
+.post-nav a.next { text-align: right; }
+.post-nav a.next:hover { color: var(--accent); transform: translateX(4px); }
+
+.post-back { text-align: center; margin-top: 44px; }
+.post-back a {
+  display: inline-block; font-size: 12.5px; letter-spacing: .1em; color: var(--faint);
+  padding: 8px 14px; border-radius: 999px; border: 1px solid transparent;
+  transition: color var(--t-1) var(--ease), border-color var(--t-1) var(--ease);
+}
+.post-back a:hover { color: var(--accent); border-color: var(--line-2); }
+
+
+/* ============================================================================
+   15 · 关于页
+   ========================================================================== */
+.about-grid {
+  display: grid; grid-template-columns: 280px minmax(0, 1fr);
+  gap: 64px; align-items: start; padding: 72px 0 24px;
+}
+
+/* 大号宋体「席」字方块：墨底反白，主题切换自动翻转 */
+.avatar-tile {
+  aspect-ratio: 1; display: grid; place-items: center; position: relative;
+  background: var(--ink); color: var(--bg); border-radius: 16px;
+  font-family: var(--serif); font-size: clamp(120px, 13vw, 168px);
+  font-weight: 600; line-height: 1; box-shadow: var(--shadow-lg);
+  transition: transform var(--t-3) var(--ease);
+}
+.avatar-tile::after {
+  content: ""; position: absolute; left: 18px; right: 18px; bottom: 18px;
+  height: 2px; background: var(--accent); opacity: .55;
+}
+.avatar-tile:hover { transform: rotate(-1.2deg); }
+
+.about-body { min-width: 0; }
+.about-body h2 { font-family: var(--serif); font-size: 21px; font-weight: 600; color: var(--ink); margin: 0 0 18px; }
+.about-body h3 {
+  font-family: var(--serif); font-size: 15px; font-weight: 600; letter-spacing: .08em;
+  color: var(--ink); margin: 2.4em 0 1em; display: flex; align-items: center; gap: 12px;
+}
+.about-body h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.about-body p  { font-size: 14px; line-height: 2; color: var(--muted); margin-bottom: 1.2em; }
+.about-body strong { color: var(--ink); font-weight: 600; }
+.about-body a {
+  color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2);
+  text-underline-offset: 4px;
+  transition: color var(--t-1) var(--ease), text-decoration-color var(--t-1) var(--ease);
+}
+.about-body a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+/* 技术清单胶囊 */
+.chip {
+  display: inline-flex; align-items: center; font-family: var(--mono);
+  font-size: 11.5px; letter-spacing: .04em; color: var(--ink-2);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 13px;
+  margin: 0 8px 10px 0; background: var(--surface);
+  transition: color var(--t-1) var(--ease), border-color var(--t-1) var(--ease),
+              background-color var(--t-1) var(--ease), transform var(--t-1) var(--ease);
+}
+.chip:hover {
+  color: var(--accent); border-color: var(--accent);
+  background: var(--accent-soft); transform: translateY(-1px);
+}
+
+
+/* ============================================================================
+   16 · 页脚
+   ========================================================================== */
+.site-foot {
+  position: relative; z-index: 1; margin-top: 60px;
+  border-top: 1px solid var(--line); padding: 72px 0 48px;
+}
+
+.foot-grid { display: grid; grid-template-columns: 1.5fr 1.2fr 1fr; gap: 48px; align-items: start; }
+
+.foot-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--serif); font-size: 16px; font-weight: 600;
+  letter-spacing: .05em; color: var(--ink);
+}
+.foot-brand .mark { width: 26px; height: 26px; border-radius: 7px; font-size: 13px; }
+
+.foot-links { display: flex; flex-wrap: wrap; gap: 10px 22px; padding-top: 4px; }
+.foot-links a { font-size: 12.5px; letter-spacing: .06em; color: var(--muted); transition: color var(--t-1) var(--ease); }
+.foot-links a:hover { color: var(--accent); }
+
+.foot-copy {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--faint);
+  padding-top: 6px; justify-self: end; text-align: right;
+}
+
+
+/* ============================================================================
+   17 · 滚动入场 .rv（site.js IntersectionObserver 加 .in）
+   ========================================================================== */
+.rv {
+  opacity: 0; transform: translateY(22px); will-change: opacity, transform;
+  transition: opacity var(--t-reveal) var(--ease), transform var(--t-reveal) var(--ease);
+}
+.rv.in { opacity: 1; transform: none; will-change: auto; }
+
+/* 列表 / 卡组内轻微 stagger，纸页翻动的节奏 */
+.post-list .post-row:nth-child(2) { transition-delay: 40ms; }
+.post-list .post-row:nth-child(3) { transition-delay: 80ms; }
+.post-list .post-row:nth-child(4) { transition-delay: 120ms; }
+.post-list .post-row:nth-child(5) { transition-delay: 160ms; }
+.post-list .post-row:nth-child(n+6) { transition-delay: 200ms; }
+.sec-alt .proj-card:nth-child(2) { transition-delay: 90ms; }
+.sec-alt .proj-card:nth-child(3) { transition-delay: 180ms; }
+
+/* 无障碍：减弱动效时直接可见，不做位移与淡入 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .rv { opacity: 1; transform: none; }
+}
+
+
+/* ============================================================================
+   18 · 响应式（仅用 SPEC 规定的 1100px / 720px 两档）
+   ========================================================================== */
+
+/* ---------- ≤1100px：平板收窄 ---------- */
+@media (max-width: 1100px) {
+  .nav-inner { gap: 20px; height: 66px; }
+  .nav-links { gap: 18px; }
+  .sec { padding: 76px 0; }
+  .hero { padding: 150px 0 110px; }
+
+  /* 头条卡转两层：编号缩小，go 换行到底部 */
+  .feat { grid-template-columns: 64px minmax(0, 1fr); padding: 30px 30px 26px; gap: 8px 22px; }
+  .feat-num  { grid-row: 1; font-size: 34px; }
+  .feat-body { grid-column: 2; grid-row: 1; }
+  .feat-go   { grid-column: 2; justify-self: start; margin-top: 10px; }
+  .feat-title { font-size: 22px; }
+
+  .about-grid { grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+
+  .foot-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+  .foot-copy {
+    grid-column: 1 / -1; justify-self: start; text-align: left;
+    padding-top: 18px; border-top: 1px solid var(--line);
+  }
+}
+
+/* ---------- ≤720px：手机 ---------- */
+@media (max-width: 720px) {
+  body { font-size: 14.5px; background-attachment: scroll; }
+
+  /* —— 导航简化：brand + 可横滑的 nav-links + 主题钮 —— */
+  .nav-inner { gap: 12px; height: 60px; }
+  .brand-name { font-size: 15px; }
+  .brand-name em { display: none; }     /* 副标拉丁名让位 */
+  .mark { width: 27px; height: 27px; font-size: 13.5px; }
+  .nav-links {
+    gap: 16px; margin-left: auto; flex-wrap: nowrap; overflow-x: auto;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links > a { flex: none; font-size: 12.5px; }
+  .nav-cta { padding: 7px 13px; font-size: 12px; }
+  .theme-btn { width: 32px; height: 32px; }
+
+  /* —— hero 字号收小、留白压缩 —— */
+  .hero { padding: 128px 0 84px; }
+  .kicker { font-size: 9.5px; letter-spacing: .26em; margin-bottom: 22px; }
+  .display { font-size: clamp(38px, 11.5vw, 56px); line-height: 1.16; }
+  .lede { margin-top: 26px; font-size: 13.5px; line-height: 1.95; }
+  .hero-actions { margin-top: 32px; gap: 10px; }
+  .btn { padding: 12px 18px; font-size: 12.5px; }
+
+  /* —— 章节 —— */
+  .sec { padding: 60px 0; }
+  .sec-head { gap: 12px; margin-bottom: 28px; }
+  .sec-name { letter-spacing: .2em; }
+
+  /* 头条卡单列堆叠 */
+  .feat { grid-template-columns: minmax(0, 1fr); padding: 24px 22px; gap: 10px 0; border-radius: 12px; }
+  .feat-num  { font-size: 28px; }
+  .feat-body { grid-column: 1; grid-row: auto; }
+  .feat-go   { grid-column: 1; margin-top: 14px; }
+  .feat-title { font-size: 20px; }
+  .feat-summary { font-size: 13px; margin-bottom: 12px; }
+
+  /* —— 文章行变两行：上=标题+箭头，下=日期+标签 —— */
+  .post-row {
+    grid-template-columns: auto auto minmax(0, 1fr) 24px;
+    grid-template-areas:
+      "title title title arrow"
+      "dt    tg    .     .";
+    row-gap: 4px; min-height: 0; padding: 13px 14px; column-gap: 14px;
+  }
+  .post-row time  { grid-area: dt; align-self: center; }
+  .post-row-title {
+    grid-area: title; white-space: normal; font-size: 14px; line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .post-row-tags  { grid-area: tg; justify-self: start; align-self: center; }
+  .post-row-arrow { grid-area: arrow; }
+
+  /* —— 页头 / 文章页 —— */
+  .page-head { padding: 124px 0 40px; }
+  .page-head .display, .page-head .display.small { font-size: clamp(32px, 10vw, 44px); }
+  .post { padding: 120px 0 80px; }
+  .post-head { margin-bottom: 34px; padding-bottom: 26px; }
+
+  .post-body { font-size: 15px; }
+  /* 手机端首字收到约 2.6 行，避免 92vw 窄栏里吃掉半屏 */
+  .post-body > p:first-child::first-letter { font-size: 3.2em; padding-right: .1em; }
+  .post-body h2 { font-size: 19.5px; margin-top: 1.9em; }
+  .post-body table { font-size: 12px; }
+  .post-body th, .post-body td { padding: 8px 10px; }
+  .codehilite { padding: 16px 16px; font-size: 12px; border-radius: 8px; }
+
+  .post-nav { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 56px; }
+  .post-nav a { font-size: 14px; white-space: normal; }
+  .post-nav a.next { text-align: left; }
+
+  /* —— 项目卡 / 关于 / 页脚 全部单列 —— */
+  .proj-card { padding: 24px 22px; }
+  .proj-card h3 { font-size: 18px; }
+  .about-grid { grid-template-columns: 1fr; gap: 34px; padding-top: 48px; }
+  .avatar-tile { width: 168px; aspect-ratio: 1; font-size: 104px; border-radius: 14px; }
+  .foot-grid { grid-template-columns: 1fr; gap: 26px; }
+  .foot-copy {
+    border-top: 1px solid var(--line); padding-top: 20px;
+    text-align: left; justify-self: start;
+  }
+  .site-foot { padding: 52px 0 40px; }
+}
+
+
+/* ============================================================================
+   19 · 细节修订（焦点 / 选区 / 滚动条 / 打印）
+   ========================================================================== */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+::selection { background: var(--accent-wash); color: var(--ink); }
+
+/* 细滚动条，只吃变量 */
+html { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-2); border: 3px solid transparent;
+  border-radius: 999px; background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+
+/* 打印：退回到干净的纸 */
+@media print {
+  .nav, .progress, .site-foot, .post-nav, .post-back, .hero-actions { display: none !important; }
+  body { background: var(--surface); color: var(--ink); }
+  .post { padding-top: 0; }
+  .rv { opacity: 1 !important; transform: none !important; }
+}

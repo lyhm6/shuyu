@@ -192,6 +192,53 @@ class TestAPI:
         assert r.status_code == 200
         assert "数语" in r.text
 
+    def test_agent_app(self):
+        r = self.client.get("/app")
+        assert r.status_code == 200
+        assert "数语" in r.text
+
+
+class TestSite:
+    """个人网站（博客）路由冒烟测试。"""
+
+    @classmethod
+    def setup_class(cls):
+        from fastapi.testclient import TestClient
+        from app.main import app
+        cls.client = TestClient(app)
+
+    def test_home(self):
+        r = self.client.get("/")
+        assert r.status_code == 200
+        assert "席润钊" in r.text
+        assert "site.css" in r.text
+        assert "site.theme" in r.text  # 防闪烁内联脚本
+
+    def test_blog_list(self):
+        r = self.client.get("/blog")
+        assert r.status_code == 200
+        assert "文章" in r.text
+
+    def test_post_page(self):
+        from app.blog import list_posts
+        posts = list_posts()
+        if not posts:
+            import pytest
+            pytest.skip("content/posts 暂无文章")
+        slug = posts[0]["slug"]
+        r = self.client.get(f"/blog/{slug}")
+        assert r.status_code == 200
+        assert posts[0]["title"] in r.text
+
+    def test_post_bad_slug(self):
+        r = self.client.get("/blog/..%2F..%2Fetc%2Fpasswd")
+        assert r.status_code == 404
+        r = self.client.get("/blog/no-such-post")
+        assert r.status_code == 404
+
+    def test_projects_about(self):
+        assert "数语" in self.client.get("/projects").text
+        assert "大数据 2611" in self.client.get("/about").text
 
 # ---------------------------------------------------------------- Token 用量监控
 class TestUsageMonitor:

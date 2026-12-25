@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""「数语」服务入口：FastAPI + SSE 流式输出 + 数据集管理。"""
+"""个人网站 + 「数语」智能体的服务入口：FastAPI + SSE 流式输出 + 数据集管理 + 博客。"""
 from __future__ import annotations
 
 import json
@@ -12,10 +12,11 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from .agent import DataAgent
+from . import blog
 from .config import ROOT, settings
 from .datasets import get_datasets
 from .db import get_db
@@ -53,7 +54,8 @@ app = FastAPI(title="数语 ShuYu · 自然语言数据分析智能体", version
 async def no_cache_static(request, call_next):
     """静态资源一律不缓存：改了样式/脚本，刷新就能生效。"""
     resp = await call_next(request)
-    if request.url.path.startswith("/static/") or request.url.path == "/":
+    p = request.url.path
+    if p.startswith("/static/") or p in ("/", "/app", "/blog", "/projects", "/about") or p.startswith("/blog/"):
         resp.headers["Cache-Control"] = "no-store, must-revalidate"
         resp.headers["Pragma"] = "no-cache"
     return resp
@@ -273,8 +275,40 @@ async def chat(request: Request) -> StreamingResponse:
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
 
+# ---------------------------------------------------------------- 个人网站（博客）
 @app.get("/")
-async def index() -> FileResponse:
+async def site_home() -> HTMLResponse:
+    """个人网站首页：hero + 最新文章 + 项目速览。"""
+    return HTMLResponse(blog.render_home())
+
+
+@app.get("/blog")
+async def site_blog() -> HTMLResponse:
+    return HTMLResponse(blog.render_blog())
+
+
+@app.get("/blog/{slug}")
+async def site_post(slug: str):
+    if blog.get_post(slug) is None:
+        return HTMLResponse(blog.render_404(), status_code=404)
+    html = blog.render_post(slug)
+    return HTMLResponse(html)
+
+
+@app.get("/projects")
+async def site_projects() -> HTMLResponse:
+    return HTMLResponse(blog.render_projects())
+
+
+@app.get("/about")
+async def site_about() -> HTMLResponse:
+    return HTMLResponse(blog.render_about())
+
+
+# ---------------------------------------------------------------- 「数语」智能体
+@app.get("/app")
+async def agent_app() -> FileResponse:
+    """数语智能体主界面（原首页，迁到 /app）。"""
     return FileResponse(str(WEB_DIR / "index.html"))
 
 

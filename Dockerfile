@@ -19,6 +19,7 @@ RUN pip install --no-cache-dir -r requirements-prod.txt
 
 COPY app ./app
 COPY web ./web
+COPY content ./content
 COPY data/semantic.json ./data/semantic.json
 COPY data/dataset_summary.json ./data/dataset_summary.json
 COPY shuyu.duckdb ./shuyu.duckdb

@@ -69,6 +69,7 @@ header::after {
 }
 
 .brand { display: flex; align-items: center; gap: 9px; flex: none; white-space: nowrap; }
+a.brand { color: inherit; text-decoration: none; }
 .logo {
   width: 27px; height: 27px; border-radius: 8px; background: var(--ink);
   display: grid; place-items: center;
