@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""博客引擎与服务端渲染（engine agent 负责，DOM 契约见 docs/SITE_SPEC.md §2/§3）。
+"""博客引擎与服务端渲染（engine agent 负责，DOM 契约见 docs/APPLE_CLONE_SPEC.md §2 + §4）。
 
 职责：
   1. 解析 content/posts/*.md —— 手写 front matter（--- 到 ---，key: value，
@@ -9,10 +9,12 @@
   2. 缓存 —— 单篇按 (slug -> (mtime, parsed))，列表按目录 mtime + 文件 mtime 签名；
      mtime 不变不重解析，开发期改文章即刻生效。
   3. 服务端渲染 —— render_*() 返回完整 HTML 页面字符串，供 FastAPI HTMLResponse 直接返回；
-     class 名 / data-nav / id 与 SPEC 一字不差，交互（主题、进度条、入场动画）由
-     /static/site/site.js 负责，本模块只保证元素存在。
+     页面壳按 SPEC §2.1 复刻 apple.com 全局导航/页脚，class 名是硬契约；
+     site.js 的钩子全部保证存在：#theme-btn / #prog / .rv / [data-nav] /
+     .nav（gnav 带 .nav 别名，供 site.js `header.nav` 兜底命中并加 .scrolled）。
+     #year 已删除 —— legal 写死 2026，site.js 判空安全。
   4. 防闪烁 —— <head> 顶部内联小脚本先读 localStorage('site.theme') 或
-     prefers-color-scheme，写到 documentElement.dataset.theme（SPEC §4）。
+      prefers-color-scheme，写到 documentElement.dataset.theme（兜底改为 light，SPEC §4）。
 
 公开 API：
     list_posts() -> list[dict]           # slug/title/date/tags/summary/minutes，日期倒序
@@ -50,7 +52,7 @@ _FM_RE = re.compile(r"^\ufeff?---[ \t]*\r?\n(.*?)\r?\n---[ \t]*\r?\n?", re.S)
 _FM_KEY_RE = re.compile(r"^([A-Za-z_][\w-]*)[ \t]*:[ \t]*(.*)$")
 _DATE_RE = re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})")
 
-# 内联 SVG favicon：深色圆角方块 + 宋体白字「席」，呼应站徽 .mark 气质（URI 已百分号编码）
+# 内联 SVG favicon：深色圆角方块 + 宋体白字「席」，呼应站徽气质（URI 已百分号编码）
 _FAVICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
     "%3Crect width='64' height='64' rx='14' fill='%2314161A'/%3E"
@@ -58,10 +60,10 @@ _FAVICON = (
     " fill='%23FAF9F7' text-anchor='middle'%3E%E5%B8%AD%3C/text%3E%3C/svg%3E"
 )
 
-# 防闪烁内联脚本（SPEC §4）：先于样式与正文执行，避免首帧闪白
+# 防闪烁内联脚本（SPEC §4）：先于样式与正文执行；Apple 风浅色为默认，兜底 light
 _THEME_BOOT = (
     "<script>(function(){try{var t=localStorage.getItem('site.theme');"
-    "if(t!=='dark'&&t!=='light'){t='dark';}"  # Apple 风以深色为默认主视觉
+    "if(t!=='dark'&&t!=='light'){t='light';}"
     "document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>"
 )
 
@@ -254,20 +256,47 @@ def get_post(slug: str) -> dict | None:
 
 # ---------------------------------------------------------------- 日期显示
 def _date_dots(iso: str) -> str:
-    """列表用：2026.12.20"""
+    """列表用（SPEC §2.3）：2026.12.24"""
     m = _DATE_RE.match(iso)
     return f"{m.group(1)}.{int(m.group(2)):02d}.{int(m.group(3)):02d}" if m else _esc(iso)
 
 
 def _date_cn(iso: str) -> str:
-    """文章页用：2026 年 12 月 20 日"""
+    """文章页用（SPEC §2.4）：2026年12月24日"""
     m = _DATE_RE.match(iso)
-    return f"{m.group(1)} 年 {int(m.group(2))} 月 {int(m.group(3))} 日" if m else _esc(iso)
+    return f"{m.group(1)}年{int(m.group(2))}月{int(m.group(3))}日" if m else _esc(iso)
+
+
+# ---------------------------------------------------------------- 模板小件
+def _tlink(href: str, label: str) -> str:
+    """Apple「Learn more ›」式 CTA 链接（SPEC §1/§2）。"""
+    return f'<a class="tlink" href="{_esc(href)}">{_esc(label)}<i>›</i></a>'
+
+
+def _tile_half(tone: str, title: str, sub: str, links: str = "", media: str = "",
+               eyebrow: str = "") -> str:
+    """首页半宽 tile（SPEC §2.2）：content = h2 标题 + 副标 + tlink 组，media 可选。
+
+    tone 是 "light"/"dark" —— 明暗由内容决定，不随主题翻转（Apple 首页关键特征）。
+    eyebrow 是标题上方的红色小字（仿 Apple「NEW」标签）。
+    """
+    links_html = f'<p class="tile-links">{links}</p>' if links else ""
+    eyebrow_html = f'<p class="tile-eyebrow">{_esc(eyebrow)}</p>' if eyebrow else ""
+    return (f'<section class="tile tile-half {tone}">'
+            f'<div class="tile-content">'
+            f'{eyebrow_html}'
+            f'<h2 class="tile-headline">{_esc(title)}</h2>'
+            f'<p class="tile-subhead">{_esc(sub)}</p>'
+            f'{links_html}</div>{media}</section>')
 
 
 # ---------------------------------------------------------------- 页面骨架
 def _layout(title: str, description: str, main: str) -> str:
-    """输出完整 HTML 页面，DOM 结构严格按 SITE_SPEC §2。"""
+    """输出完整 HTML 页面，DOM 结构严格按 APPLE_CLONE_SPEC §2.1。
+
+    site.js 钩子：#gnav(.gnav.nav) / #theme-btn / .progress #prog / [data-nav]；
+    .nav 别名让 site.js `header.nav || .nav` 兜底命中并加 .scrolled；#year 已删除。
+    """
     return f"""<!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
 <head>
@@ -281,52 +310,41 @@ def _layout(title: str, description: str, main: str) -> str:
 <link rel="stylesheet" href="/static/site/highlight.css">
 </head>
 <body>
+  <nav class="gnav nav" id="gnav"><div class="gnav-inner">
+    <a class="gnav-brand" href="/" aria-label="首页">席</a>
+    <ul class="gnav-links">
+      <li><a href="/" data-nav="home">首页</a></li>
+      <li><a href="/blog" data-nav="blog">文章</a></li>
+      <li><a href="/projects" data-nav="projects">项目</a></li>
+      <li><a href="/about" data-nav="about">关于</a></li>
+      <li class="gnav-end"><a href="/shuyu" data-nav="app">数语</a></li>
+    </ul>
+    <button class="theme-btn" id="theme-btn" aria-label="切换外观">{_ICON_SUN}{_ICON_MOON}</button>
+  </div></nav>
   <div class="progress"><i id="prog"></i></div>
 
-  <header class="nav">
-    <div class="nav-inner wrap">
-      <a class="brand" href="/"><span class="mark">席</span><span class="brand-name">{BRAND} <em>XIRUNZHAO</em></span></a>
-      <nav class="nav-links">
-        <a href="/blog" data-nav="blog">文章</a>
-        <a href="/projects" data-nav="projects">项目</a>
-        <a href="/about" data-nav="about">关于</a>
-        <a class="nav-cta" href="/shuyu" data-nav="app">数语 →</a>
-      </nav>
-      <button class="theme-btn" id="theme-btn" aria-label="切换主题">{_ICON_SUN}{_ICON_MOON}</button>
-    </div>
-  </header>
-
-  <main>
+  <main class="main">
 {main}
   </main>
 
-  <footer class="site-foot">
-    <div class="wrap foot-grid">
-      <div class="foot-brand"><span class="mark">席</span> {BRAND} · 个人站</div>
-      <div class="foot-links">
-        <a href="/blog">文章</a><a href="/projects">项目</a><a href="/about">关于</a><a href="/shuyu">数语</a>
-      </div>
-      <div class="foot-copy">© <span id="year">2026</span> {BRAND} · 大数据 2611</div>
+  <footer class="gfoot"><div class="gfoot-inner">
+    <p class="gfoot-note">这一站记录我在大数据专业第一学期的学习、项目与思考。</p>
+    <div class="gfoot-cols">
+      <div class="gfoot-col"><h4>文章</h4><a href="/blog">全部文章</a><a href="/blog/shuyu-retro">数语复盘</a><a href="/blog/freshman-log">大一随笔</a></div>
+      <div class="gfoot-col"><h4>项目</h4><a href="/shuyu">数语 · 产品页</a><a href="/app">数语 · 打开应用</a><a href="/showcase">旧版展示页</a><a href="/usage">Token 监控</a></div>
+      <div class="gfoot-col"><h4>关于</h4><a href="/about">关于我</a><a href="/">首页</a></div>
+      <div class="gfoot-col"><h4>联系</h4><a href="mailto:1964453702@qq.com">邮箱</a><a href="https://github.com/lyhm6" rel="noopener">GitHub</a></div>
     </div>
-  </footer>
+    <div class="gfoot-legal"><span>Copyright © 2026 席润钊 · 李雅晟（大数据 2611）</span><span class="gfoot-region">中国大陆</span></div>
+  </div></footer>
   <script src="/static/site/site.js"></script>
 </body>
 </html>
 """
 
 
-def _post_row(p: dict) -> str:
-    """列表行（SPEC §3.1 样式），date 显示为 YYYY.MM.DD。"""
-    tags = " ".join(p["tags"])
-    return (f'<a class="post-row rv" href="/blog/{_esc(p["slug"])}">'
-            f'<time>{_date_dots(p["date"])}</time>'
-            f'<span class="post-row-title">{_esc(p["title"])}</span>'
-            f'<span class="post-row-tags">{_esc(tags)}</span>'
-            f'<span class="post-row-arrow">→</span></a>')
-
-
 def _proj_card(card: dict, with_metrics: bool = False) -> str:
-    """项目卡（SPEC §3.1 结构）；数语卡在项目页附指标小表。"""
+    """项目卡（SPEC §2.5，沿用旧 class 名，design 重定义样式）；数语卡附指标小表。"""
     metrics = ""
     if with_metrics and card["no"] == "A1":
         rows = "".join(f"<tr><th>{_esc(k)}</th><td>{_esc(v)}</td></tr>"
@@ -336,90 +354,116 @@ def _proj_card(card: dict, with_metrics: bool = False) -> str:
             f'<i class="proj-no">{_esc(card["no"])}</i>'
             f'<h3>{_esc(card["name"])}</h3>'
             f'<p>{_esc(card["desc"])}</p>{metrics}'
-            f'<span>进入 →</span></a>')
+            f'<span class="tlink">进入<i>›</i></span></a>')
 
 
 # ---------------------------------------------------------------- 各页面
 def render_home() -> str:
-    """首页（SPEC §3.1）：hero + 最新文章（首篇 feat，其余列表）+ 项目速览。"""
+    """首页（SPEC §2.2）：hero tile + hero-art，下接固定六格 tile-grid。
+
+    文章数据驱动：第 1 格取 posts[0]；第 3 格优先 slug=freshman-log，
+    否则顺延 posts[1]；取不到则降级文案（hero 不受影响）。
+    """
     posts = list_posts()
+    first = posts[0] if posts else None
+    essay = next((p for p in posts if p["slug"] == "freshman-log"), None)
+    if essay is None:
+        essay = posts[1] if len(posts) > 1 else None
+    if essay is first:  # freshman-log 恰好是最新一篇时，另选一篇避免两格重复
+        essay = next((p for p in posts[1:] if p is not first), None)
 
-    if posts:
-        first = posts[0]
-        tags_str = " ".join(first["tags"])
-        feat = (f'<a class="feat rv" href="/blog/{_esc(first["slug"])}">'
-                f'<i class="feat-num">01</i>'
-                f'<div class="feat-body">'
-                f'<h3 class="feat-title">{_esc(first["title"])}</h3>'
-                f'<p class="feat-summary">{_esc(first["summary"])}</p>'
-                f'<div class="feat-meta">{_date_dots(first["date"])} · '
-                f'{first["minutes"]} 分钟 · {_esc(tags_str)}</div>'
-                f'</div>'
-                f'<span class="feat-go">阅读 →</span></a>')
-        rest = posts[1:]
+    # 格 1：最新文章（posts[0]），空则降级
+    if first is not None:
+        tile_latest = _tile_half(
+            "light", first["title"], first["summary"],
+            _tlink(f'/blog/{first["slug"]}', "阅读"))
     else:
-        feat = ""
-        rest = []
+        tile_latest = _tile_half("light", "还没有文章", "第一篇正在路上，先去别处逛逛。")
 
-    if rest:
-        post_list = ('<div class="post-list">'
-                     + "".join(_post_row(p) for p in rest) + "</div>")
-    elif posts:  # 只有 1 篇时不出列表
-        post_list = ""
+    # 格 2：数语（深色，链向 /shuyu 产品页与 /app；eyebrow 仿 Apple「NEW」红标）
+    tile_shuyu = _tile_half(
+        "dark", "数语", "用一句话，读懂数据。",
+        _tlink("/shuyu", "了解产品") + _tlink("/app", "打开应用"),
+        media=('<div class="tile-media">'
+               '<img class="tile-shot" src="/static/assets/app-shot.png" alt="数语界面截图">'
+               '</div>'),
+        eyebrow="课程项目 · 已上线")
+
+    # 格 3：大一随笔（freshman-log / posts[1]），取不到则降级
+    if essay is not None:
+        tile_essay = _tile_half(
+            "light", essay["title"], essay["summary"],
+            _tlink(f'/blog/{essay["slug"]}', "阅读"))
     else:
-        post_list = '<p class="empty-note rv">还没有文章，先去写第一篇。</p>'
+        tile_essay = _tile_half("light", "还没有随笔", "攒一攒，慢慢写。")
 
-    main = f"""    <section class="hero">
-      <div class="wrap">
-        <p class="kicker rv">DATA × CODE · ZHENGZHOU · 2026</p>
-        <h1 class="display rv">写一点代码，<br>讲一点<em>数据</em>。</h1>
-        <p class="lede rv">我是{BRAND}，大数据专业大一学生。<br>这里放我的学习笔记、项目复盘和一些随笔。</p>
-        <div class="hero-actions rv">
-          <a class="btn solid" href="/blog">读文章</a>
-          <a class="btn ghost" href="/shuyu">试试「数语」→</a>
+    # 格 4-6：固定文案 + 底部视觉（数字/标签，Apple tile 不留空底）
+    n_posts = len(posts)
+    tile_notes = _tile_half("light", "学习笔记", "DuckDB、提示词、Text-to-SQL。",
+                            _tlink("/blog", "全部文章"),
+                            media=f'<div class="tile-media"><p class="tile-stat">'
+                                  f'<b>{n_posts} 篇</b><span>2026 年秋冬 · 持续更新</span></p></div>')
+    tile_usage = _tile_half("dark", "Token 监控", "每一次调用，都花得明白。",
+                            _tlink("/usage", "打开看板"),
+                            media='<div class="tile-media"><p class="tile-stat gt">'
+                                  '<b>95.6%</b><span>缓存命中 · 平均 2.25 秒</span></p></div>')
+    tile_about = _tile_half("light", "关于我", "大数据 2611，在读。",
+                            _tlink("/about", "了解更多"),
+                            media='<div class="tile-media"><p class="tile-chips">'
+                                  '<i>Python</i><i>DuckDB</i><i>FastAPI</i><i>DeepSeek</i></p></div>')
+
+    main = f"""    <section class="tile tile-hero light">
+      <div class="tile-content">
+        <p class="tile-eyebrow">个人站</p>
+        <h1 class="tile-headline">席润钊</h1>
+        <p class="tile-subhead">写一点代码，讲一点数据。</p>
+        <p class="tile-links">{_tlink("/blog", "读文章")}{_tlink("/shuyu", "了解数语")}</p>
+      </div>
+      <div class="tile-media hero-art">
+        <div class="hero-orb"></div>
+        <div class="hero-card">
+          <i class="hc-q">成交额最高的前五个品类？</i>
+          <i class="hc-a">数码家电 4.82 亿，一骑绝尘。</i>
+          <i class="hc-bars"><b style="--h:100%"></b><b style="--h:23%"></b><b style="--h:11%"></b><b style="--h:9%"></b></i>
         </div>
       </div>
     </section>
 
-    <section class="sec">
-      <div class="wrap">
-        <div class="sec-head rv"><span class="sec-no">01</span><span class="sec-line"></span><span class="sec-name">最新文章</span></div>
-        {feat}
-        {post_list}
-      </div>
-    </section>
-
-    <section class="sec sec-alt">
-      <div class="wrap">
-        <div class="sec-head rv"><span class="sec-no">02</span><span class="sec-line"></span><span class="sec-name">项目速览</span></div>
-        <div class="proj-grid">
-          {"".join(_proj_card(c) for c in _PROJECT_CARDS)}
-        </div>
-      </div>
-    </section>"""
+    <div class="tile-grid">
+      {tile_latest}
+      {tile_shuyu}
+      {tile_essay}
+      {tile_notes}
+      {tile_usage}
+      {tile_about}
+    </div>"""
     return _layout(f"{BRAND} · 写一点代码，讲一点数据", SITE_DESC, main)
 
 
 def render_blog() -> str:
-    """文章列表页（SPEC §3.2），按日期倒序。"""
+    """文章列表页（SPEC §2.3）：page-band + archive 行，日期显示 YYYY.MM.DD。"""
     posts = list_posts()
     if posts:
-        listing = ('<div class="wrap"><div class="post-list">'
-                   + "".join(_post_row(p) for p in posts) + "</div></div>")
+        rows = "".join(
+            f'<a class="arc-row rv" href="/blog/{_esc(p["slug"])}">'
+            f'<time>{_date_dots(p["date"])}</time>'
+            f'<span class="arc-title">{_esc(p["title"])}</span>'
+            f'<span class="arc-sub">{_esc(p["summary"])}</span>'
+            f'<span class="arc-go">阅读<i>›</i></span></a>'
+            for p in posts)
     else:
-        listing = ('<div class="wrap">'
-                   '<p class="empty-note rv">还没有文章，先去写第一篇。</p></div>')
-    main = f"""    <section class="page-head"><div class="wrap">
-      <p class="kicker">ALL WRITINGS</p>
-      <h1 class="display small">文章</h1>
-      <p class="lede">共 {len(posts)} 篇 · 学习笔记与随笔</p>
-    </div></section>
-    {listing}"""
-    return _layout(f"文章 · {BRAND}", f"{BRAND}的文章列表：学习笔记与随笔。", main)
+        rows = '<p class="arc-empty">还没有文章，先去写第一篇。</p>'
+    main = f"""    <div class="page-band light"><div class="band-in">
+      <h1 class="band-title">文章</h1><p class="band-sub">共 {len(posts)} 篇 · 学习笔记与项目复盘</p>
+    </div></div>
+    <div class="archive light"><div class="archive-in">
+      {rows}
+    </div></div>"""
+    return _layout(f"文章 · {BRAND}", f"{BRAND}的文章列表：学习笔记与项目复盘。", main)
 
 
 def render_post(slug: str) -> str:
-    """文章页（SPEC §3.3）；slug 非法或文章不存在渲染 404。"""
+    """文章页（SPEC §2.4，Newsroom 式 story 结构）；slug 非法或文章不存在渲染 404。"""
     post = get_post(slug)
     if post is None:
         return render_404()
@@ -436,52 +480,44 @@ def render_post(slug: str) -> str:
         label = (f'← {p["title"]}' if arrow_left else f'{p["title"]} →')
         return f'<a class="{cls}" href="/blog/{_esc(p["slug"])}">{_esc(label)}</a>'
 
-    kicker = " ".join(post["tags"])
-    kicker_html = f'<p class="kicker">{_esc(kicker)}</p>' if kicker else ""
-    main = f"""    <article class="post">
-      <div class="wrap-narrow">
-        <div class="post-head">
-          {kicker_html}
-          <h1 class="post-title">{_esc(post["title"])}</h1>
-          <div class="post-meta"><time>{_date_cn(post["date"])}</time><span>·</span><span>{post["minutes"]} 分钟</span></div>
-        </div>
-        <div class="post-body">
+    tag_txt = " · ".join(post["tags"])
+    kicker_txt = f"{tag_txt} · {BRAND}" if tag_txt else BRAND
+    main = f"""    <article class="story"><div class="story-in">
+      <p class="story-kicker">{_esc(kicker_txt)}</p>
+      <h1 class="story-title">{_esc(post["title"])}</h1>
+      <p class="story-meta"><time>{_date_cn(post["date"])}</time> · {post["minutes"]} 分钟阅读</p>
+      <div class="story-body">
 {post["html"]}
-        </div>
-        <nav class="post-nav">
-          {nav_link(prev_p, "prev", True)}
-          {nav_link(next_p, "next", False)}
-        </nav>
-        <p class="post-back"><a href="/blog">← 全部文章</a></p>
       </div>
-    </article>"""
+      <nav class="post-nav">
+        {nav_link(prev_p, "prev", True)}
+        {nav_link(next_p, "next", False)}
+      </nav>
+      <p class="post-back"><a href="/blog">全部文章<i>›</i></a></p>
+    </div></article>"""
     desc = post["summary"] or SITE_DESC
     return _layout(f"{post['title']} · {BRAND}", desc, main)
 
 
 def render_projects() -> str:
-    """项目页（SPEC §3.4）：三张大卡，数语卡带指标小表。"""
+    """项目页（SPEC §2.5）：page-band 壳 + 三张 proj-card，数语卡带指标小表。"""
     cards = "".join(_proj_card(c, with_metrics=True) for c in _PROJECT_CARDS)
-    main = f"""    <section class="page-head"><div class="wrap">
-      <p class="kicker">PROJECTS</p>
-      <h1 class="display small">项目</h1>
-      <p class="lede">课程作业与自建站：从数据到页面，都自己动手。</p>
-    </div></section>
-    <section class="sec"><div class="wrap"><div class="proj-grid">
+    main = f"""    <div class="page-band light"><div class="band-in">
+      <h1 class="band-title">项目</h1><p class="band-sub">课程作业与自建站：从数据到页面，都自己动手。</p>
+    </div></div>
+    <div class="proj-grid">
       {cards}
-    </div></div></section>"""
+    </div>"""
     return _layout(f"项目 · {BRAND}", f"{BRAND}的项目：数语智能问数、产品展示页与 Token 监控。", main)
 
 
 def render_about() -> str:
-    """关于页（SPEC §3.4）：avatar-tile + 自我介绍 + 技术 chips + 联系方式。"""
+    """关于页（SPEC §2.5）：page-band 壳 + about-grid（avatar-tile + 自我介绍 + chips）。"""
     chips = "".join(f'<span class="chip">{_esc(c)}</span>' for c in _ABOUT_CHIPS)
-    main = f"""    <section class="page-head"><div class="wrap">
-      <p class="kicker">ABOUT</p>
-      <h1 class="display small">关于我</h1>
-      <p class="lede">写一点代码，讲一点数据。</p>
-    </div></section>
-    <section class="sec"><div class="wrap about-grid">
+    main = f"""    <div class="page-band light"><div class="band-in">
+      <h1 class="band-title">关于我</h1><p class="band-sub">写一点代码，讲一点数据。</p>
+    </div></div>
+    <div class="about-grid">
       <div class="avatar-tile rv">席</div>
       <div class="about-body rv">
         <p>我是{BRAND}，大数据 2611 在读，方向是<strong>数据工程 × LLM 应用</strong>。</p>
@@ -492,19 +528,15 @@ def render_about() -> str:
         <p>GitHub：github.com/lyhm6<br>邮箱：1964453702@qq.com</p>
         <p class="about-note">本站是《大数据导论》结课项目『数语』的延伸。</p>
       </div>
-    </div></section>"""
+    </div>"""
     return _layout(f"关于 · {BRAND}", f"关于{BRAND}：大数据 2611 在读，方向是数据工程 × LLM 应用。", main)
 
 
 def render_404() -> str:
-    """404 页：简单结构 + 返回首页。"""
-    main = """    <section class="sec"><div class="wrap">
-      <p class="kicker">404 · NOT FOUND</p>
-      <h1 class="display small">这一页还没写出来</h1>
-      <p class="lede">地址可能输错了，或者文章被藏起来了。</p>
-      <div class="hero-actions">
-        <a class="btn solid" href="/">返回首页</a>
-        <a class="btn ghost" href="/blog">全部文章 →</a>
-      </div>
-    </div></section>"""
+    """404 页：走同一 layout，page-band 壳 + 返回首页/全部文章 tlink。"""
+    main = """    <div class="page-band light"><div class="band-in">
+      <h1 class="band-title">这一页还没写出来</h1>
+      <p class="band-sub">地址可能输错了，或者文章被藏起来了。</p>
+      <p class="tile-links"><a class="tlink" href="/">返回首页<i>›</i></a><a class="tlink" href="/blog">全部文章<i>›</i></a></p>
+    </div></div>"""
     return _layout(f"404 · {BRAND}", "页面不存在。", main)
