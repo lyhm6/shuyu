@@ -61,8 +61,7 @@ _FAVICON = (
 # 防闪烁内联脚本（SPEC §4）：先于样式与正文执行，避免首帧闪白
 _THEME_BOOT = (
     "<script>(function(){try{var t=localStorage.getItem('site.theme');"
-    "if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia"
-    "('(prefers-color-scheme: dark)').matches)?'dark':'light';}"
+    "if(t!=='dark'&&t!=='light'){t='dark';}"  # Apple 风以深色为默认主视觉
     "document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>"
 )
 
@@ -82,7 +81,7 @@ _ICON_MOON = (
 
 # 项目速览 / 项目页共用的卡片数据（A1 数语卡在项目页带指标小表）
 _PROJECT_CARDS: list[dict] = [
-    {"no": "A1", "href": "/app", "name": "数语 · 智能问数",
+    {"no": "A1", "href": "/shuyu", "name": "数语 · 智能问数",
      "desc": "FastAPI + DuckDB + DeepSeek：中文一句话提问，自动写 SQL、出图、给结论。"},
     {"no": "A2", "href": "/showcase", "name": "「数语」产品展示页",
      "desc": "纯手写的产品单页：宋体纸感排版、双主题、零依赖，讲清数语是什么。"},
@@ -291,7 +290,7 @@ def _layout(title: str, description: str, main: str) -> str:
         <a href="/blog" data-nav="blog">文章</a>
         <a href="/projects" data-nav="projects">项目</a>
         <a href="/about" data-nav="about">关于</a>
-        <a class="nav-cta" href="/app" data-nav="app">数语 →</a>
+        <a class="nav-cta" href="/shuyu" data-nav="app">数语 →</a>
       </nav>
       <button class="theme-btn" id="theme-btn" aria-label="切换主题">{_ICON_SUN}{_ICON_MOON}</button>
     </div>
@@ -305,7 +304,7 @@ def _layout(title: str, description: str, main: str) -> str:
     <div class="wrap foot-grid">
       <div class="foot-brand"><span class="mark">席</span> {BRAND} · 个人站</div>
       <div class="foot-links">
-        <a href="/blog">文章</a><a href="/projects">项目</a><a href="/about">关于</a><a href="/app">数语</a>
+        <a href="/blog">文章</a><a href="/projects">项目</a><a href="/about">关于</a><a href="/shuyu">数语</a>
       </div>
       <div class="foot-copy">© <span id="year">2026</span> {BRAND} · 大数据 2611</div>
     </div>
@@ -377,7 +376,7 @@ def render_home() -> str:
         <p class="lede rv">我是{BRAND}，大数据专业大一学生。<br>这里放我的学习笔记、项目复盘和一些随笔。</p>
         <div class="hero-actions rv">
           <a class="btn solid" href="/blog">读文章</a>
-          <a class="btn ghost" href="/app">试试「数语」→</a>
+          <a class="btn ghost" href="/shuyu">试试「数语」→</a>
         </div>
       </div>
     </section>

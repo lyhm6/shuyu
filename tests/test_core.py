@@ -240,6 +240,17 @@ class TestSite:
         assert "数语" in self.client.get("/projects").text
         assert "大数据 2611" in self.client.get("/about").text
 
+    def test_shuyu_product_page(self):
+        r = self.client.get("/shuyu")
+        assert r.status_code == 200
+        assert "用一句话，读懂数据" in r.text
+        assert "shuyu.css" in r.text and "shuyu.js" in r.text
+        assert 'data-count' in r.text  # 数字滚动契约
+
+    def test_site_links_point_to_product(self):
+        home = self.client.get("/").text
+        assert 'href="/shuyu"' in home  # 主站入口先落产品页
+
 # ---------------------------------------------------------------- Token 用量监控
 class TestUsageMonitor:
     def test_record_and_snapshot(self):

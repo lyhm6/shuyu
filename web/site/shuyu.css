@@ -1,0 +1,486 @@
+/* ============================================================================
+   数语 · /shuyu 产品页样式（Apple 产品页级 · 固定深色，不做亮色）
+   ----------------------------------------------------------------------------
+   契约来源：docs/SHUYU_PAGE_SPEC.md §3 令牌 + §4 视觉规格，class 名一字不差。
+   零外部资源、零图片引用（图片在 HTML 内）。
+   结构：
+     00 令牌  01 重置与全局  02 滚动进度 .pgr  03 导航 .pn
+     04 Hero .ph  05 陈述灰幕 .pst  06 功能瓷砖 .pft  07 数字巨幕 .ppf
+     08 对话灰幕 .pch  09 规格表 .psp  10 结尾 CTA .pend  11 页脚 .pfoot
+     12 滚动入场 .rv  13 减弱动效兜底  14 响应式（1100 / 720 两档）
+   ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+   00 · 设计令牌（SPEC §3，原样定义）
+   -------------------------------------------------------------------------- */
+:root {
+  --bg: #000;
+  --bg-2: #101013;
+  --surface: rgba(255, 255, 255, .045);
+  --surface-2: rgba(255, 255, 255, .075);
+  --ink: #f5f5f7;
+  --ink-2: #d2d2d7;
+  --muted: #98989d;
+  --faint: #6e6e73;
+  --line: rgba(255, 255, 255, .09);
+  --accent: #2997ff;
+  --accent-2: #bf5af2;
+  --gray-sec: #f5f5f7;          /* 浅灰幕背景 */
+  --dark-on-gray: #1d1d1f;      /* 浅灰幕正文色 */
+  --muted-on-gray: #6e6e73;     /* 浅灰幕次级色 */
+  --sans: -apple-system, "SF Pro SC", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.25, .1, .25, 1);
+  --grad: linear-gradient(90deg, #2997ff, #bf5af2);
+  /* 玻璃卡 hover 发光（主站同款规格） */
+  --glass: rgba(255, 255, 255, .045);
+  --glass-blur: blur(22px) saturate(180%);
+  --glass-hover-shadow: 0 0 0 1px rgba(41, 151, 255, .25), 0 24px 60px rgba(0, 0, 0, .6);
+  --t-reveal: 700ms;            /* .rv 入场时长 */
+  --t-ui: 260ms;                /* 常规过渡 */
+}
+
+/* ----------------------------------------------------------------------------
+   01 · 重置与全局
+   -------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 52px;     /* 顶栏高度（与 JS offset 一致） */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .16) transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; display: block; }
+a { text-decoration: none; color: inherit; }
+b, strong { font-weight: 600; }
+
+::selection { background: var(--accent); color: #fff; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .14);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+
+/* 渐变字（横贯蓝→紫，用于 .gt / .gt2 / 数字） */
+.gt, .gt2 {
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* ----------------------------------------------------------------------------
+   02 · 滚动进度条 .pgr（JS 写 transform: scaleX(0→1)）
+   -------------------------------------------------------------------------- */
+.pgr {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px;
+  z-index: 1002; pointer-events: none;
+}
+.pgr i {
+  display: block; height: 100%; width: 100%;
+  background: var(--grad);
+  transform: scaleX(0); transform-origin: left center;
+}
+
+/* ----------------------------------------------------------------------------
+   03 · 导航 .pn（fixed 52px；默认透明，.scrolled 毛玻璃两态）
+   -------------------------------------------------------------------------- */
+.pn {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 1000;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background var(--t-ui) var(--ease), border-color var(--t-ui) var(--ease),
+              backdrop-filter var(--t-ui) var(--ease), -webkit-backdrop-filter var(--t-ui) var(--ease);
+}
+.pn.scrolled {
+  background: rgba(0, 0, 0, .72);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  border-bottom-color: var(--line);
+}
+.pn-in {
+  max-width: 1080px; margin: 0 auto; padding: 0 22px; height: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
+.pn-brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap;
+}
+.pn-mark {
+  width: 22px; height: 22px; border-radius: 6px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--grad); color: #fff; font-size: 12px; font-weight: 700;
+}
+.pn-links { display: flex; align-items: center; gap: 30px; }
+.pn-links a {
+  font-size: 12px; color: var(--muted);
+  transition: color 200ms var(--ease);
+}
+.pn-links a:hover { color: #fff; }
+.pn-cta {
+  flex: none; font-size: 12px; color: #fff; background: var(--accent);
+  padding: 6px 17px; border-radius: 999px; white-space: nowrap;
+  transition: filter 200ms var(--ease);
+}
+.pn-cta:hover { filter: brightness(1.15); }
+
+/* ----------------------------------------------------------------------------
+   04 · Hero 黑幕 .ph（渐变巨标题 + 玻璃浏览器 mock；初始 transform 由 JS 每帧驱动）
+   -------------------------------------------------------------------------- */
+.ph {
+  min-height: 100vh; padding: 120px 22px 90px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.ph-kicker {
+  font-size: 13px; font-weight: 600; letter-spacing: .12em; color: var(--accent);
+  margin-bottom: 10px;
+}
+.ph-title {
+  font-size: clamp(72px, 14vw, 160px); font-weight: 700; letter-spacing: -.04em;
+  line-height: 1.04;
+  /* Apple hero 巨标题：纵向白→灰渐变裁切 */
+  background: linear-gradient(180deg, #fff 20%, #86868b 140%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.ph-tag {
+  font-size: clamp(26px, 4.4vw, 44px); font-weight: 600; letter-spacing: -.02em;
+  margin-top: 10px; line-height: 1.25;
+}
+.ph-sub { font-size: 17px; color: var(--muted); margin-top: 14px; }
+.ph-links {
+  display: flex; align-items: center; justify-content: center; gap: 30px;
+  margin-top: 22px; flex-wrap: wrap;
+}
+.plink {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 17px; color: var(--accent);
+}
+.plink.dim { color: var(--ink-2); }
+.plink i {
+  font-style: normal; font-weight: 600;
+  transition: transform 220ms var(--ease);
+}
+.plink:hover i { transform: translateX(3px); }
+.plink:hover { text-decoration: underline; }
+
+/* 玻璃浏览器 mock */
+.ph-visual {
+  width: 100%; max-width: 1080px; margin: 56px auto 0;
+  perspective: 1400px;          /* 配合 JS 的 perspective 视差初值 */
+}
+/* 注意：.ph-frame 的 transform 完全由 JS rAF 每帧写入，CSS 不设 transition 防止打架 */
+.ph-frame {
+  background: var(--glass);
+  border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .7), 0 0 0 .5px rgba(255, 255, 255, .06) inset;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: none;
+}
+.ph-chrome {
+  position: relative; height: 44px; padding: 0 18px;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface-2);
+}
+.ph-chrome i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
+.ph-chrome i:nth-child(1) { background: #ff5f57; }
+.ph-chrome i:nth-child(2) { background: #febc2e; }
+.ph-chrome i:nth-child(3) { background: #28c840; }
+.ph-chrome span {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: var(--muted);
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--line);
+  padding: 3px 18px; border-radius: 999px; letter-spacing: .02em;
+}
+/* 截图：border-top 分隔 chrome 与画面，营造 inset 层次；圆角收在下沿 */
+.ph-frame img {
+  width: 100%; display: block;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 0 0 19px 19px;
+}
+
+/* ----------------------------------------------------------------------------
+   05 · 陈述段 浅灰幕 .pst
+   -------------------------------------------------------------------------- */
+.pst {
+  background: var(--gray-sec); color: var(--dark-on-gray);
+  padding: 130px 22px; text-align: center;
+}
+.pst-in { max-width: 780px; margin: 0 auto; }
+.pst-line {
+  font-size: clamp(24px, 3.6vw, 40px); font-weight: 600; line-height: 1.5;
+  letter-spacing: -.015em;
+}
+.pst-line + .pst-line { margin-top: 28px; }
+
+/* ----------------------------------------------------------------------------
+   06 · 功能瓷砖 黑幕 .pft（3×2 玻璃卡，hover 上浮 + 蓝缘发光）
+   -------------------------------------------------------------------------- */
+.pft { padding: 120px 22px; }
+.sec-title {
+  font-size: clamp(32px, 5vw, 56px); font-weight: 700; letter-spacing: -.03em;
+  text-align: center; line-height: 1.18;
+}
+.pft-head { max-width: 1180px; margin: 0 auto 52px; }
+.tiles {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px;
+  max-width: 1180px; margin: 0 auto;
+}
+.tile {
+  background: var(--glass);
+  border: 1px solid var(--line); border-radius: 22px; padding: 34px 28px;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  transition: transform var(--t-reveal) var(--ease), opacity var(--t-reveal) var(--ease),
+              border-color var(--t-ui) var(--ease), box-shadow var(--t-ui) var(--ease);
+}
+.tile:hover {
+  transform: translateY(-6px);
+  border-color: rgba(41, 151, 255, .45);
+  box-shadow: var(--glass-hover-shadow);
+  transition: transform var(--t-ui) var(--ease), opacity var(--t-ui) var(--ease),
+              border-color var(--t-ui) var(--ease), box-shadow var(--t-ui) var(--ease);
+}
+.tile-art { display: flex; color: var(--accent); }
+.tile-art svg { width: 40px; height: 40px; }
+.tile h3 { font-size: 21px; font-weight: 600; letter-spacing: -.01em; margin: 20px 0 8px; }
+.tile p { font-size: 14px; color: var(--muted); line-height: 1.75; }
+
+/* ----------------------------------------------------------------------------
+   07 · 数字巨幕 黑幕 .ppf（宽屏一行 4 个，窄屏 2×2；JS 滚动 [data-count]）
+   -------------------------------------------------------------------------- */
+.ppf { padding: 140px 22px; text-align: center; }
+.ppf .sec-title { margin-bottom: 64px; }
+.ppf-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
+  max-width: 1080px; margin: 0 auto;
+}
+@media (min-width: 1101px) {
+  .ppf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.ppf-cell {
+  background: var(--glass);
+  border: 1px solid var(--line); border-radius: 22px; padding: 40px 24px;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  transition: transform var(--t-reveal) var(--ease), opacity var(--t-reveal) var(--ease),
+              border-color var(--t-ui) var(--ease), box-shadow var(--t-ui) var(--ease);
+}
+.ppf-cell:hover {
+  transform: translateY(-6px);
+  border-color: rgba(41, 151, 255, .45);
+  box-shadow: var(--glass-hover-shadow);
+  transition: transform var(--t-ui) var(--ease), opacity var(--t-ui) var(--ease),
+              border-color var(--t-ui) var(--ease), box-shadow var(--t-ui) var(--ease);
+}
+.ppf-cell b {
+  display: block; font-family: var(--mono);
+  font-size: clamp(30px, 3.6vw, 48px); font-weight: 700; line-height: 1.15;
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  /* 横向蓝→紫渐变数字 */
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.ppf-cell > span {
+  display: block; margin-top: 12px;
+  font-size: 13px; color: var(--muted); line-height: 1.6;
+}
+/* 计数器 span 嵌在 b 内：必须继承大字号，不能被上面的说明文字规则命中 */
+.ppf-cell b span { font-size: inherit; color: inherit; margin: 0; }
+
+/* ----------------------------------------------------------------------------
+   08 · 对话即分析 浅灰幕 .pch（白卡 + CSS 聊天气泡，JS 按 data-seq 加 .show）
+   -------------------------------------------------------------------------- */
+.pch {
+  background: var(--gray-sec); color: var(--dark-on-gray);
+  padding: 120px 22px;
+}
+.pch-in { max-width: 640px; margin: 0 auto; }
+.pch .sec-title { margin-bottom: 48px; }
+.sec-title.dark { color: var(--dark-on-gray); }
+.pch-demo {
+  background: #fff; border-radius: 24px; padding: 28px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .06), 0 24px 64px rgba(0, 0, 0, .16);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.bubble {
+  font-size: 15px; line-height: 1.6;
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+}
+.bubble.show { opacity: 1; transform: none; }
+
+/* 用户气泡：右，accent 底白字，尾角朝右下 */
+.bubble.user {
+  align-self: flex-end; max-width: 85%;
+  background: var(--accent); color: #fff; font-weight: 500;
+  padding: 11px 17px; border-radius: 18px 18px 4px 18px;
+}
+/* 智能体气泡：左，浅灰底深字，头像 + 文本横排 */
+.bubble.agent {
+  align-self: flex-start; max-width: 92%;
+  display: flex; align-items: flex-start; gap: 10px;
+  background: #e8e8ed; color: var(--dark-on-gray);
+  padding: 11px 17px; border-radius: 18px 18px 18px 4px;
+}
+.b-av {
+  flex: none; width: 18px; height: 18px; margin-top: 3px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--dark-on-gray); color: #fff;
+  font-size: 11px; font-style: normal; font-weight: 600; border-radius: 5px;
+}
+.bubble.agent div { min-width: 0; }
+.bubble.agent b { font-weight: 600; }
+/* SQL 迷你气泡：等宽浅底全圆角 */
+.bubble.mini {
+  align-self: flex-start; max-width: 96%;
+  font-family: var(--mono); font-size: 11px; line-height: 1.7;
+  color: var(--muted-on-gray); background: #f5f5f7;
+  padding: 10px 16px; border-radius: 14px;
+}
+/* 柱状图气泡：5 根渐变柱，.show 后自底部 scaleY 长高 */
+.bubble.bars {
+  align-self: stretch; height: 170px;
+  display: flex; align-items: flex-end; justify-content: space-evenly;
+  background: #e8e8ed; border-radius: 18px; padding: 20px 24px 18px;
+}
+.bubble.bars i {
+  width: 12px; height: var(--h, 50%); border-radius: 4px;
+  background: linear-gradient(180deg, #2997ff, #5e5ce6);
+  transform: scaleY(0); transform-origin: bottom center;
+  transition: transform 600ms var(--ease);
+}
+.bubble.bars.show i { transform: scaleY(1); }
+.bubble.bars.show i:nth-child(1) { transition-delay: 0ms; }
+.bubble.bars.show i:nth-child(2) { transition-delay: 90ms; }
+.bubble.bars.show i:nth-child(3) { transition-delay: 180ms; }
+.bubble.bars.show i:nth-child(4) { transition-delay: 270ms; }
+.bubble.bars.show i:nth-child(5) { transition-delay: 360ms; }
+.pch-note {
+  margin-top: 26px; text-align: center;
+  font-size: 13px; color: var(--muted-on-gray);
+}
+
+/* ----------------------------------------------------------------------------
+   09 · 技术规格 黑幕 .psp（Apple 式规格表：180px 标签列 + 内容列，细线分隔）
+   -------------------------------------------------------------------------- */
+.psp { padding: 120px 22px; }
+.psp .sec-title { margin-bottom: 52px; }
+.psp-in { max-width: 760px; margin: 0 auto; }
+.psp-row {
+  display: grid; grid-template-columns: 180px 1fr; gap: 6px 24px;
+  padding: 20px 0; border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+.psp-row:first-child { border-top: 1px solid var(--line); }
+.psp-row b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.psp-row span { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+/* ----------------------------------------------------------------------------
+   10 · 结尾 CTA 黑幕 .pend
+   -------------------------------------------------------------------------- */
+.pend { padding: 160px 22px; text-align: center; }
+.pend-title {
+  font-size: clamp(40px, 7vw, 80px); font-weight: 700; letter-spacing: -.04em;
+  line-height: 1.1;
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.pend-btns {
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  margin-top: 40px; flex-wrap: wrap;
+}
+.pbtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 500; color: #fff; background: var(--accent);
+  padding: 12px 26px; border-radius: 999px;
+  transition: filter 220ms var(--ease);
+}
+.pbtn:hover { filter: brightness(1.15); }
+.pbtn.ghost {
+  background: transparent; color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+/* ----------------------------------------------------------------------------
+   11 · 页脚 .pfoot
+   -------------------------------------------------------------------------- */
+.pfoot {
+  background: var(--bg-2); color: var(--faint);
+  font-size: 12px; text-align: center; padding: 40px 22px; line-height: 1.8;
+}
+.pfoot-links { margin-top: 8px; }
+.pfoot-links a {
+  color: var(--muted); margin: 0 9px;
+  transition: color 200ms var(--ease);
+}
+.pfoot-links a:hover { color: #fff; }
+
+/* ----------------------------------------------------------------------------
+   12 · 滚动入场 .rv（shuyu.js IntersectionObserver 加 .in，同站规格：
+        translateY(28px) + scale(.985) → 复位，700ms Apple ease）
+   -------------------------------------------------------------------------- */
+.rv {
+  opacity: 0; transform: translateY(28px) scale(.985);
+  will-change: opacity, transform;
+  transition: opacity var(--t-reveal) var(--ease), transform var(--t-reveal) var(--ease);
+}
+.rv.in { opacity: 1; transform: none; will-change: auto; }
+
+/* ----------------------------------------------------------------------------
+   13 · 减弱动效兜底
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .rv { opacity: 1; transform: none; }
+  .bubble { opacity: 1; transform: none; }
+  .bubble.bars i { transform: scaleY(1); }
+}
+
+/* ----------------------------------------------------------------------------
+   14 · 响应式（SPEC 两档：1100 / 720）
+   -------------------------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .ph { padding-top: 96px; }
+  .ph-title { font-size: clamp(56px, 17vw, 96px); }
+  .ph-visual { margin-top: 36px; }
+  .pn-links { display: none; }
+  .pst { padding: 96px 22px; }
+  .pft, .psp { padding: 90px 18px; }
+  .ppf { padding: 100px 18px; }        /* .ppf-grid 保持 2×2 */
+  .tiles { grid-template-columns: 1fr; }
+  .psp-row { grid-template-columns: 1fr; gap: 4px; }  /* 单列：b 上 span 下 */
+  .pch-demo { padding: 20px 16px; }
+  .bubble.bars { height: 140px; padding: 16px 10px; }
+  .bubble.bars i { width: 10px; }
+  .pend { padding: 110px 18px; }
+}

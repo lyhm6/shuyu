@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数语 - 用一句话，读懂数据</title>
+<meta name="description" content="数语：自然语言数据分析智能体。FastAPI + DuckDB + DeepSeek，160 万行数据，中文提问，直接出图表与结论。">
+<link rel="stylesheet" href="/static/site/shuyu.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23000'/><path d='M30 64V44M50 64V32M70 64V52' stroke='white' stroke-width='9' stroke-linecap='round'/></svg>">
+</head>
+<body>
+
+<div class="pgr"><i id="pgrBar"></i></div>
+
+<header class="pn" id="pn">
+  <div class="pn-in">
+    <a class="pn-brand" href="/"><span class="pn-mark">席</span>个人站</a>
+    <nav class="pn-links">
+      <a href="#overview">概览</a><a href="#features">功能</a><a href="#performance">性能</a>
+      <a href="#specs">技术规格</a>
+    </nav>
+    <a class="pn-cta" href="/app">打开数语</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ① HERO 黑幕 -->
+<section class="ph" id="overview">
+  <p class="ph-kicker rv">全新</p>
+  <h1 class="ph-title rv">数语</h1>
+  <p class="ph-tag rv">用一句话，读懂数据。</p>
+  <p class="ph-sub rv">不用写 SQL。你问，它查，它画，它解释。</p>
+  <div class="ph-links rv">
+    <a class="plink" href="/app">打开数语 <i>›</i></a>
+    <a class="plink dim" href="/showcase">观看演示 <i>›</i></a>
+  </div>
+  <div class="ph-visual" id="heroVisual">
+    <div class="ph-frame" id="heroFrame">
+      <div class="ph-chrome"><i></i><i></i><i></i><span>shuyu.app</span></div>
+      <img src="/static/assets/app-shot.png" alt="数语界面" id="heroShot">
+    </div>
+  </div>
+</section>
+
+<!-- ② 陈述段（浅灰幕） -->
+<section class="pst" id="story">
+  <div class="pst-in">
+    <p class="pst-line rv">数据，不该只属于会写 SQL 的人。</p>
+    <p class="pst-line rv">所以我们把<b class="gt">查询、图表和结论</b>，藏进了一句普通话里。</p>
+    <p class="pst-line rv">160 万行经营明细，<b class="gt">2 秒</b>给你答案。</p>
+  </div>
+</section>
+
+<!-- ③ 功能瓷砖（黑幕） -->
+<section class="pft" id="features">
+  <div class="pft-head">
+    <h2 class="sec-title rv">强大，<span class="gt2">每一步都可审计</span>。</h2>
+  </div>
+  <div class="tiles">
+    <article class="tile rv"><div class="tile-art"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="8.5"/><circle cx="20" cy="20" r="3"/><path d="M20 2.5V6M37.5 20H34M20 37.5V34M2.5 20H6"/></svg></div>
+      <h3>听得懂。</h3><p>意图识别，多轮改写。<br>「那 11 月呢」，它也听得懂。</p></article>
+    <article class="tile rv"><div class="tile-art"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.5 34 13.5 20 20.5 6 13.5Z"/><path d="M6 20.5 20 27.5 34 20.5"/><path d="M6 27.5 20 34.5 34 27.5"/></svg></div>
+      <h3>语义层。</h3><p>表结构、指标口径、同义词与示例。<br>BM25 精准召回，只喂必要的上下文。</p></article>
+    <article class="tile rv"><div class="tile-art"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5.5 33 10.5V19.8C33 27.6 27.6 33.4 20 36 12.4 33.4 7 27.6 7 19.8V10.5L20 5.5Z"/><path d="m14.5 20.5 4 4 7.5-8"/></svg></div>
+      <h3>安全网关。</h3><p>单语句、只读、表名白名单、危险函数黑名单。<br>模型可能出错，系统不会失控。</p></article>
+    <article class="tile rv"><div class="tile-art"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23.9 8.7A12 12 0 1 0 20 8"/><path d="M23.6 5.4 20 8l3.6 2.6"/><path d="M11 20h4.8l2.4-4.4 3.2 8.8 2.2-4.4H29"/></svg></div>
+      <h3>执行自愈。</h3><p>SQL 报错，原样回灌模型。<br>最多两轮，自动重写。</p></article>
+    <article class="tile rv"><div class="tile-art"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="21" width="6" height="11" rx="2"/><rect x="17" y="11" width="6" height="21" rx="2"/><rect x="25" y="16" width="6" height="16" rx="2"/><path d="M7 35.5h26"/></svg></div>
+      <h3>自动选图。</h3><p>按结果形态选图：KPI、折线、柱状、饼图、散点。<br>点一下，还能下钻。</p></article>
+    <article class="tile rv"><div class="tile-art"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 23.5v5A4 4 0 0 0 12 32.5h16a4 4 0 0 0 4-4v-5"/><path d="M20 7v15.5"/><path d="M14.5 12.5 20 7l5.5 5.5"/></svg></div>
+      <h3>换数据即用。</h3><p>上传任意 CSV / Excel。<br>自动剖析字段，生成语义层，不改一行代码。</p></article>
+  </div>
+</section>
+
+<!-- ④ 性能巨幕（黑幕，数字滚动） -->
+<section class="ppf" id="performance">
+  <h2 class="sec-title rv">快，是一种<span class="gt">底气</span>。</h2>
+  <div class="ppf-grid">
+    <div class="ppf-cell rv"><b><span data-count="160" data-suffix=" 万行">0</span></b><span>160 万行经营明细，实时聚合。</span></div>
+    <div class="ppf-cell rv"><b><span data-count="2" data-suffix=" ms">0</span></b><span>全表扫描，只毫秒计。DuckDB 列式引擎。</span></div>
+    <div class="ppf-cell rv"><b><span data-count="95.6" data-decimals="1" data-suffix="%">0</span></b><span>45 题评测，严格执行一致率。</span></div>
+    <div class="ppf-cell rv"><b><span data-count="2.25" data-decimals="2" data-suffix=" s">0</span></b><span>从提问到结论，平均端到端。</span></div>
+  </div>
+</section>
+
+<!-- ⑤ 对话即分析（浅灰幕，CSS 聊天气泡逐条入场） -->
+<section class="pch" id="chat">
+  <div class="pch-in">
+    <h2 class="sec-title dark rv">对话，就是新的<span class="gt">查询语言</span>。</h2>
+    <div class="pch-demo rv" id="chatDemo">
+      <div class="bubble user" data-seq="1">成交额最高的前五个品类</div>
+      <div class="bubble agent" data-seq="2"><i class="b-av">数</i>
+        <div><b>数码家电一骑绝尘。</b>第一名是第二名的 4.4 倍；前五合计占总盘 85.9%。</div></div>
+      <div class="bubble mini" data-seq="3">SELECT category_l1, SUM(amount) AS gmv FROM v_sales … GROUP BY 1 ORDER BY 2 DESC LIMIT 5</div>
+      <div class="bubble bars" data-seq="4"><i style="--h:100%"></i><i style="--h:23%"></i><i style="--h:11%"></i><i style="--h:9%"></i><i style="--h:7%"></i></div>
+    </div>
+    <p class="pch-note rv">SQL、图表、结论，全部来自真实查询。执行轨迹，随时回看。</p>
+  </div>
+</section>
+
+<!-- ⑥ 技术规格（黑幕，Apple 式规格表） -->
+<section class="psp" id="specs">
+  <h2 class="sec-title rv">技术规格</h2>
+  <div class="psp-in">
+    <div class="psp-row rv"><b>架构</b><span>四层：交互、智能体、语义、数据。FastAPI + SSE 流式输出。</span></div>
+    <div class="psp-row rv"><b>查询引擎</b><span>DuckDB 列式引擎，Parquet 存储，只读连接。</span></div>
+    <div class="psp-row rv"><b>大模型</b><span>DeepSeek V3 / R1，OpenAI 兼容协议，四档推理强度。</span></div>
+    <div class="psp-row rv"><b>前端</b><span>原生 HTML / CSS / JavaScript，ECharts，零框架。</span></div>
+    <div class="psp-row rv"><b>安全</b><span>SQL 语法树白名单，11 类攻击全拦截。行数上限，超时中断。</span></div>
+    <div class="psp-row rv"><b>可观测</b><span>执行轨迹可回看，Token 用量与缓存命中率实时监控。</span></div>
+    <div class="psp-row rv"><b>部署</b><span>Docker 打包，腾讯云 CloudBase 云托管，自动扩缩容。</span></div>
+    <div class="psp-row rv"><b>数据</b><span>6 表 2 视图，覆盖 2024 全年。固定种子，结果可复现。</span></div>
+  </div>
+</section>
+
+<!-- ⑦ 结尾 CTA -->
+<section class="pend">
+  <h2 class="pend-title rv">现在，问它一句。</h2>
+  <div class="pend-btns rv">
+    <a class="pbtn" href="/app">打开数语</a>
+    <a class="pbtn ghost" href="/">回到个人站</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="pfoot">
+  <p>数语 · 《大数据导论》结课项目 · 席润钊 李雅晟 · 大数据 2611</p>
+  <p class="pfoot-links"><a href="/">个人站</a><a href="/blog">文章</a><a href="/showcase">旧版展示页</a><a href="/usage">Token 监控</a></p>
+</footer>
+
+<script src="/static/site/shuyu.js"></script>
+</body>
+</html>

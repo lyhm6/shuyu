@@ -55,7 +55,7 @@ async def no_cache_static(request, call_next):
     """静态资源一律不缓存：改了样式/脚本，刷新就能生效。"""
     resp = await call_next(request)
     p = request.url.path
-    if p.startswith("/static/") or p in ("/", "/app", "/blog", "/projects", "/about") or p.startswith("/blog/"):
+    if p.startswith("/static/") or p in ("/", "/app", "/shuyu", "/blog", "/projects", "/about") or p.startswith("/blog/"):
         resp.headers["Cache-Control"] = "no-store, must-revalidate"
         resp.headers["Pragma"] = "no-cache"
     return resp
@@ -306,6 +306,12 @@ async def site_about() -> HTMLResponse:
 
 
 # ---------------------------------------------------------------- 「数语」智能体
+@app.get("/shuyu")
+async def shuyu_product() -> FileResponse:
+    """数语产品页（Apple 风格滚动叙事），从这里进入 /app。"""
+    return FileResponse(str(WEB_DIR / "shuyu.html"))
+
+
 @app.get("/app")
 async def agent_app() -> FileResponse:
     """数语智能体主界面（原首页，迁到 /app）。"""
