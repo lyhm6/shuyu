@@ -35,6 +35,7 @@ OUT = ROOT / "docs" / "大数据导论结课报告-数语.docx"
 TITLE = "数语"  # 任务书要求：报告题目即为智能体名称
 STUDENT = "席润钊"
 MEMBER = "李雅晟"
+MEMBER_SID = "312620021122"
 SID = "312620021112"
 CLASS_NAME = "大数据2611"
 TEACHER = "刘小燕"
@@ -303,7 +304,7 @@ def build_cover(doc):
     # 信息表：严格按任务书附件1 的四列结构（空/班级/学号/姓名 × 组长/组员1/组员2）
     info = [["", "班级", "学号", "姓名"],
             ["组长", CLASS_NAME, SID, STUDENT],
-            ["组员1", CLASS_NAME, "", MEMBER],
+            ["组员1", CLASS_NAME, MEMBER_SID, MEMBER],
             ["组员2", CLASS_NAME, "", ""]]
     t = doc.add_table(rows=len(info), cols=4)
     t.style = "Table Grid"
