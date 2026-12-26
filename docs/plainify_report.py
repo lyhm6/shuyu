@@ -167,10 +167,14 @@ BODY = [
     ("页面用 Three.js 粒子背景",
      "页面里加了一些效果：数字滚动、卡片横向滑出、3D 转盘、拖动的对比滑块等。"
      "背景用 Three.js，其他动效用原生 JS 和 Canvas 写的。"),
-    ("系统用 Docker 打包",
-     "我们把项目做成了 Docker 镜像，代码放在 GitHub 上。在腾讯云 CloudBase 云托管里用"
-     "「公开仓库部署」，指向这个仓库就能构建：端口 8848，1 核 2 GB，实例数 0～5 自动伸缩。"
-     "大模型的 Key 放在控制台的环境变量里，没有写进代码。"),
+        ("系统用 Docker 打包",
+          "我们把项目做成了 Docker 镜像，代码放在 GitHub 上。在腾讯云"
+     "CloudBase 云托管里用「公开仓库部署」，指向这个仓库就能构建：端口"
+     "8848，1 核 2 GB，实例数 0～5 自动伸缩。大模型的 Key"
+     "放在控制台的环境变量里，没有写进代码。部署后得到一个能直接打开的公网网址"
+     "https://shuyu2-367258-12-1328952431.sh.run.tcloudbase.com，智能体在"
+     "/app，产品页 /shuyu，博客 /blog，Token 监控 /usage"
+     "都在同一个域名下。"),
     ("部署后得到 HTTPS 默认域名",
      "部署后得到一个 HTTPS 默认域名 https://shuyu2-367258-12-1328952431.sh.run.tcloudbase.com，"
      "首页、/showcase、/usage、/api/health 都在一起。第一次访问会有一个 CloudBase 的提示，"
@@ -206,10 +210,11 @@ BODY = [
     ("「执行轨迹」页把每一步耗时",
      "「执行轨迹」里能看到每一步的耗时、命中的表、召回的示例、改写后的问题和 Token 消耗。"
      "这些内容都摆出来，用户才敢信这些数字。"),
-        ("测试在 macOS（Apple Silicon，Python 3.12）环境下完成",
+            ("测试在 macOS（Apple Silicon，Python 3.12）环境下完成",
           "开发在宿舍笔记本上完成（macOS，Python 3.12），数据库"
-     "DuckDB，大模型调 DeepSeek 的"
-     "API。验收分四块：功能、安全、性能、准确率，测试用例都是我们自己设计、自己跑的。"),
+     "DuckDB，大模型调 DeepSeek 的 API；系统本身部署在腾讯云"
+     "CloudBase"
+     "云托管上，下面的测试也都是通过公网网址真实跑的。验收分四块：功能、安全、性能、准确率，测试用例都是我们自己设计、自己跑的。"),
     ("功能测试采用 pytest 编写了 45 项单元测试",
      "我们用 pytest 写了 45 个单元测试，覆盖 SQL 安全网关、语义层检索、选图、数据库执行、"
      "HTTP 服务和 Token 用量监控六个部分，全部通过（表 5-1）。"),
@@ -257,14 +262,13 @@ BODY = [
           "以后想接着改的方向：接 MySQL 这类真实数据源、做定时报表、把评测集扩到"
      "100"
      "题。我们才大一，很多设计是边做边学的，代码里还有不少稚嫩的地方，但这个系统我们会一直迭代下去。"),
-    ("本系统为本地单机应用",
-     "本系统是本地运行的：Python 3.10+，主要依赖 fastapi、duckdb、httpx。装好依赖后，"
-     "在 .env 里填上 SHUYU_LLM_API_KEY，然后执行 bash scripts/serve.sh，浏览器打开 "
-     "http://127.0.0.1:8848 即可。重造数据可以运行 python data/build_dataset.py 和 "
-     "build_db.py。可调的参数有 SHUYU_LLM_MODEL、SHUYU_MAX_ROWS、SHUYU_QUERY_TIMEOUT 等。"
-     "其他页面：/showcase 是产品展示页，/usage 是 Token 用量监控页，/api/health 是健康检查。"
-     "公网地址：https://shuyu2-367258-12-1328952431.sh.run.tcloudbase.com"
-     "（腾讯云 CloudBase 云托管，Docker 部署；首次访问按提示点「确定访问」）。"),
+        ("本系统为本地单机应用",
+          "系统已经部署上线，直接用浏览器访问公网网址"
+     "https://shuyu2-367258-12-1328952431.sh.run.tcloudbase.com"
+     "即可：智能体在 /app，产品页 /shuyu，个人博客 /blog，Token"
+     "监控 /usage，旧版展示页 /showcase，健康检查"
+     "/api/health。因为是 CloudBase"
+     "的默认测试域名，第一次打开会有一次「确定访问」的提示，点一下就行；半小时没人访问会自动休眠，再打开等几秒冷启动。"),
 ]
 
 HEAD = {
