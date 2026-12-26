@@ -57,6 +57,14 @@ def find_toc_paragraph(doc):
     return None
 
 
+def _sect_breaks_page(child) -> bool:
+    """sectPr 是否另起一页：type=continuous 不分页，其余（含缺省）分页。"""
+    t = child.find(qn("w:type"))
+    if t is not None and t.get(qn("w:val")) == "continuous":
+        return False
+    return True
+
+
 def measure_pages(doc):
     """复用 estimate_pages 的模拟逻辑，返回每个标题的起始页。"""
     body = doc.element.body
@@ -93,17 +101,20 @@ def measure_pages(doc):
             while used > PAGE_H:
                 pages += 1
                 used -= PAGE_H
-            if pPr is not None and pPr.find(qn("w:sectPr")) is not None:
-                pages += 1
-                used = 0.0
+            if pPr is not None:
+                sp = pPr.find(qn("w:sectPr"))
+                if sp is not None and _sect_breaks_page(sp):
+                    pages += 1
+                    used = 0.0
         elif tag == qn("w:tbl"):
             used += len(child.findall(qn("w:tr"))) * 0.62 + 0.25
             while used > PAGE_H:
                 pages += 1
                 used -= PAGE_H
         elif tag == qn("w:sectPr"):
-            pages += 1
-            used = 0.0
+            if _sect_breaks_page(child):
+                pages += 1
+                used = 0.0
     return heads
 
 

@@ -402,8 +402,9 @@ def build_abstract(doc):
     _set_run_font(r, size=12)
 
 
-def new_chapter(doc, header_text, start_page=None):
-    sec = doc.add_section(WD_SECTION.NEW_PAGE)
+def new_chapter(doc, header_text, start_page=None, page_break=False):
+    # 默认连续分节：页眉按章切换但不强制另起一页，避免章尾大面积留白
+    sec = doc.add_section(WD_SECTION.NEW_PAGE if page_break else WD_SECTION.CONTINUOUS)
     sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
     sec.left_margin, sec.right_margin = Cm(3.0), Cm(2.6)
     sec.top_margin, sec.bottom_margin = Cm(2.54), Cm(2.54)
@@ -424,7 +425,7 @@ def load_eval():
 
 def build_body(doc):
     # ---------------- 第 1 章 ----------------
-    new_chapter(doc, "第 1 章  绪论", start_page=1)
+    new_chapter(doc, "第 1 章  绪论", start_page=1, page_break=True)
     heading(doc, "1  绪论", 1)
     heading(doc, "1.1  研究背景", 2)
     body(doc, "随着业务系统全面线上化，企业积累的数据量正以惊人的速度增长。中国信息通信研究院的统计显示，"
@@ -580,6 +581,7 @@ def build_body(doc):
               "切模型、调强度、导出、直接提问都收在一个入口里。")
     body(doc, "⑦ Token 监控与手机端：顶栏实时显示累计 token，点开看输入输出和缓存命中率，/usage 页记每天"
               "用量；手机上顶部变成「对话 / 分析结果」两个标签来回切，还能用麦克风语音提问。")
+    figure(doc, "ui_query.png", "图 3-6  一次真实提问的结果页（结论 + 图表 + 追问建议）", width_cm=11.6)
 
     heading(doc, "3.6  安全设计", 2)
     body(doc, "由于 SQL 由大模型生成，其内容本质上不可信。系统设计了四道防线：① 形态校验——必须是单条 "
@@ -606,7 +608,7 @@ def build_body(doc):
     body(doc, "展示有两处：顶栏「Token」胶囊看累计 / 今日 / 输入输出 / 命中率；独立页 /usage（图 3-6）"
               "还有每日用量和最近记录，每 10 秒自动刷新。接口是 GET /api/usage，公网访问时会剔除"
               "别人的提问原文、只留数字；账本在进程内存里，重启清零。")
-    figure(doc, "token-usage-page.png", "图 3-6  Token 用量监控页（/usage）", width_cm=11.8)
+    figure(doc, "token-usage-page.png", "图 3-7  Token 用量监控页（/usage）", width_cm=11.8)
 
     heading(doc, "3.9  产品展示页", 2)
     body(doc, "系统另有一个独立的展示页 /showcase，用滚动的方式讲这个项目：数据规模 → 怎么做的 → 能做什么 → "
@@ -650,6 +652,7 @@ def build_body(doc):
     body(doc, "多轮对话难在「省略」：先问「各渠道的转化率谁最高」，再问「那按月呢」，主语就省了。"
               "我们的做法是把最近几轮的问题、SQL 和结论拼给模型，让它先把新问题补成一句完整的话再去查，"
               "改写结果也会显示出来方便确认。")
+    figure(doc, "ui_multiturn.png", "图 4-1  多轮追问：系统把「那按月呢」改写成了完整问题", width_cm=11.6)
 
     heading(doc, "4.5  流式交互的实现", 2)
     body(doc, "系统使用 SSE 将智能体产生的每一类事件实时推送到前端，包括 stage（阶段进度）、sql（查询语句）、"
@@ -658,6 +661,7 @@ def build_body(doc):
               "用户会产生「系统在思考」的心理预期，主观等待感明显低于一次性返回。")
     body(doc, "「执行轨迹」页把每一步耗时、命中的数据表、召回的示例、改写后的问题与 Token 消耗全部摊开。"
               "它决定了用户是否敢拿这些数字去做决策——可解释性本身就是产品能力的一部分。")
+    figure(doc, "ui_trace.png", "图 4-2  执行轨迹：每一步的耗时、命中表与 Token 消耗", width_cm=11.6)
 
     heading(doc, "4.6  几个取巧的设计", 2)
     body(doc, "除了上面这些「正门」功能，实现里还藏了一些自己觉得挺聪明的小设计，逐条说一下。")
