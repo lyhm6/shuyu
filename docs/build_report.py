@@ -300,31 +300,26 @@ def build_cover(doc):
     for _ in range(2):
         doc.add_paragraph()
 
-    # 信息表
-    info = [("班　　级", CLASS_NAME), ("学　　号", SID), ("姓　　名", f"{MEMBER} {STUDENT}"),
-            ("组　　长", STUDENT), ("组　员1", MEMBER), ("组　员2", "")]
-    t = doc.add_table(rows=len(info), cols=2)
+    # 信息表：严格按任务书附件1 的四列结构（空/班级/学号/姓名 × 组长/组员1/组员2）
+    info = [["", "班级", "学号", "姓名"],
+            ["组长", CLASS_NAME, SID, STUDENT],
+            ["组员1", CLASS_NAME, "", MEMBER],
+            ["组员2", CLASS_NAME, "", ""]]
+    t = doc.add_table(rows=len(info), cols=4)
+    t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
-    for i, (k, v) in enumerate(info):
-        c0, c1 = t.rows[i].cells
-        c0.width, c1.width = Cm(4.0), Cm(8.0)
-        p0 = c0.paragraphs[0]
-        p0.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        r0 = p0.add_run(k)
-        _set_run_font(r0, cn=CN_HEAD, size=13)
-        p1 = c1.paragraphs[0]
-        p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r1 = p1.add_run(v if v else "　")
-        _set_run_font(r1, size=13)
-        pPr = p1._p.get_or_add_pPr()
-        pbdr = OxmlElement("w:pBdr")
-        bottom = OxmlElement("w:bottom")
-        bottom.set(qn("w:val"), "single")
-        bottom.set(qn("w:sz"), "4")
-        bottom.set(qn("w:space"), "1")
-        bottom.set(qn("w:color"), "444444")
-        pbdr.append(bottom)
-        pPr.append(pbdr)
+    widths = [Cm(2.6), Cm(3.6), Cm(4.4), Cm(3.6)]
+    for i, row in enumerate(info):
+        t.rows[i].height = Cm(1.05)
+        for j, v in enumerate(row):
+            cell = t.rows[i].cells[j]
+            cell.width = widths[j]
+            p0 = cell.paragraphs[0]
+            p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p0.paragraph_format.space_before = Pt(4)
+            p0.paragraph_format.space_after = Pt(4)
+            r0 = p0.add_run(v if v else "")
+            _set_run_font(r0, cn=CN_HEAD if i == 0 else CN_BODY, size=13, bold=(i == 0))
 
     for _ in range(2):
         doc.add_paragraph()
