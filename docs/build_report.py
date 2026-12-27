@@ -434,14 +434,7 @@ def build_body(doc):
     body(doc, "大语言模型能听懂人话、也能写出结构化语句，「用中文问一句、直接拿到图表和结论」就变成"
               "了可能。我们做的就是这样一个数据分析智能体，起名叫「数语」。")
 
-    heading(doc, "1.2  国内外研究现状", 2)
-    body(doc, "把自然语言变成 SQL（Text-to-SQL）这个方向已经有不少研究。2018 年有个很有名的数据集叫 "
-              "Spider，是跨领域的复杂查询，后来很多方法都在它上面测成绩；2023 年的 DIN-SQL 把任务拆成"
-              "「模式链接—分类—分解—自纠正」四步，拿到了当时最好的结果之一。")
-    body(doc, "这些工作给了我们一个启发：流程拆得细、能自己纠错，比单纯换一个更大的模型更有用。"
-              "我们也是照着这个思路做的。")
-
-    heading(doc, "1.3  本文主要工作与创新点", 2)
+    heading(doc, "1.2  我们做了什么与分工", 2)
     body(doc, "本文完成的工作包括：① 构建了一个具备真实商业分布特征的电商经营数据集（6 张表、160 万行）；"
               "② 设计并实现了一个十环节的自然语言数据分析智能体；③ 实现了 SQL 安全网关与执行自愈机制；"
               "④ 开发了配套的可视化 Web 交互界面；⑤ 实现了任意 CSV / Excel 的自动接入（剖析字段并生成语义层）；"
@@ -805,36 +798,8 @@ def build_body(doc):
               "增加定时报告与订阅推送、引入用户反馈闭环让系统越用越准。随着大模型能力的持续提升，"
               "「人人都是数据分析师」正在从愿景走向现实，而本系统是一次有价值的工程实践。")
 
-    # ---------------- 参考文献 ----------------
-    new_chapter(doc, "参考文献 · 附录")
-    heading(doc, "参考文献", 1)
-    refs = [
-        "林子雨. 大数据技术原理与应用（第 3 版）[M]. 北京: 人民邮电出版社, 2021.",
-        "王珊, 萨师煊. 数据库系统概论（第 5 版）[M]. 北京: 高等教育出版社, 2014.",
-        "周志华. 机器学习[M]. 北京: 清华大学出版社, 2016.",
-        "Zelle J M, Mooney R J. Learning to Parse Database Queries Using Inductive Logic Programming[C]"
-        "//Proceedings of AAAI. 1996: 1050-1055.",
-        "Yu T, Zhang R, Yang K, et al. Spider: A Large-Scale Human-Labeled Dataset for Complex and "
-        "Cross-Domain Semantic Parsing and Text-to-SQL Task[C]//Proceedings of EMNLP. 2018: 3911-3921.",
-        "Pourreza M, Rafiei D. DIN-SQL: Decomposed In-Context Learning of Text-to-SQL with Self-Correction[C]"
-        "//Advances in Neural Information Processing Systems. 2023.",
-        "Lewis P, Perez E, Piktus A, et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP "
-        "Tasks[C]//Advances in Neural Information Processing Systems. 2020: 9459-9474.",
-        "Wei J, Wang X, Schuurmans D, et al. Chain-of-Thought Prompting Elicits Reasoning in Large "
-        "Language Models[C]//Advances in Neural Information Processing Systems. 2022.",
-        "Raasveldt M, Mühleisen H. DuckDB: An Embeddable Analytical Database[C]//Proceedings of SIGMOD. "
-        "2019: 1981-1984.",
-        "Robertson S, Zaragoza H. The Probabilistic Relevance Framework: BM25 and Beyond[J]. "
-        "Foundations and Trends in Information Retrieval, 2009, 3(4): 333-389.",
-    ]
-    for i, r in enumerate(refs, 1):
-        p = doc.add_paragraph()
-        p.paragraph_format.line_spacing = 1.15
-        p.paragraph_format.space_after = Pt(3)
-        p.paragraph_format.left_indent = Cm(0.9)
-        p.paragraph_format.first_line_indent = Cm(-0.9)
-        run = p.add_run(f"[{i}] {r}")
-        _set_run_font(run, size=10.5)
+    # ---------------- 附录 ----------------
+    new_chapter(doc, "附　　录")
 
     # ---------------- 运行说明（与参考文献同节，不额外分页） ----------------
     heading(doc, "附录  系统运行说明", 1)
