@@ -607,7 +607,7 @@ def build_body(doc):
     heading(doc, "3.9  产品展示页", 2)
     body(doc, "系统另有一个独立的展示页 /showcase，用滚动的方式讲这个项目：数据规模 → 怎么做的 → 能做什么 → "
               "真实界面 → 对比 → 评测。页面背景用 Three.js 粒子，数字滚动、3D 转盘、对比滑块这些动效"
-              "都是原生 JavaScript 和 Canvas 手写的，不依赖前端框架。")
+              "都是原生 JavaScript 和 Canvas 从零实现的，不依赖前端框架。")
 
     heading(doc, "3.10  公网部署", 2)
     body(doc, "系统用 Docker 打包，代码放在 GitHub，在腾讯云 CloudBase 云托管选「公开仓库部署」就能云端构建上线："
@@ -622,7 +622,7 @@ def build_body(doc):
               "主界面是浅色「纸感」工作台；展示页用宋体大标题加滚动驱动动画——数字滚动、3D 转盘、拖动对比滑块；"
               "个人网站和产品页参考苹果官网：44px 毛玻璃导航、黑白 tile 网格、渐变文字和光球，支持亮暗两套主题。"
               "几套界面共用同一组颜色和间距变量，切页面不会觉得是两个网站。动效全部是 CSS 过渡和 "
-              "requestAnimationFrame 手写的，没用动画库。")
+              "requestAnimationFrame 从零实现的，没用动画库。")
 
     # ---------------- 第 4 章 ----------------
     new_chapter(doc, "第 4 章  关键技术与实现")
