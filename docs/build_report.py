@@ -267,8 +267,7 @@ def build_cover(doc):
     _set_run_font(sp, size=14)
     p.add_run().add_picture(str(FIG / "hpu_name.png"), height=Cm(1.75))
 
-    for _ in range(2):
-        doc.add_paragraph()
+    doc.add_paragraph()
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run("《大数据导论》")
@@ -285,8 +284,7 @@ def build_cover(doc):
     r = p.add_run("（2026—2027 学年第 1 学期）")
     _set_run_font(r, cn=CN_BODY, size=14)
 
-    for _ in range(2):
-        doc.add_paragraph()
+    doc.add_paragraph()
 
     # 题目
     p = doc.add_paragraph()
@@ -307,8 +305,7 @@ def build_cover(doc):
     pbdr.append(bottom)
     pPr.append(pbdr)
 
-    for _ in range(2):
-        doc.add_paragraph()
+    doc.add_paragraph()
 
     # 信息表：严格按任务书附件1 的四列结构（空/班级/学号/姓名 × 组长/组员1/组员2）
     info = [["", "班级", "学号", "姓名"],
@@ -331,11 +328,10 @@ def build_cover(doc):
             r0 = p0.add_run(v if v else "")
             _set_run_font(r0, cn=CN_HEAD if i == 0 else CN_BODY, size=13, bold=(i == 0))
 
-    for _ in range(2):
-        doc.add_paragraph()
+    doc.add_paragraph()
 
     lines = [("教师姓名", TEACHER), ("成　　绩", ""), ("评　　语", ""),
-             ("", ""), ("教师签名", "__SIGN__"), ("日　　期", "2026.12.28")]
+             ("教师签名", "__SIGN__"), ("日　　期", "2026.12.28")]
     for k, v in lines:
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(4)
