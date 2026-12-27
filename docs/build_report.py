@@ -258,17 +258,26 @@ def new_doc() -> Document:
 
 # ============================================================ 封面
 def build_cover(doc):
+    # 校徽 + 校名书法（从任务书统一封面截取）
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(10)
+    p.add_run().add_picture(str(FIG / "hpu_logo.png"), height=Cm(1.75))
+    sp = p.add_run("    ")
+    _set_run_font(sp, size=14)
+    p.add_run().add_picture(str(FIG / "hpu_name.png"), height=Cm(1.75))
+
     for _ in range(2):
         doc.add_paragraph()
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run("《大数据导论》")
-    _set_run_font(r, cn=CN_HEAD, size=30, bold=True)
+    _set_run_font(r, cn=CN_HEAD, size=26, bold=True)
 
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run("结 课 报 告")
-    _set_run_font(r, cn=CN_HEAD, size=30, bold=True)
+    _set_run_font(r, cn=CN_HEAD, size=26, bold=True)
 
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -326,15 +335,18 @@ def build_cover(doc):
         doc.add_paragraph()
 
     lines = [("教师姓名", TEACHER), ("成　　绩", ""), ("评　　语", ""),
-             ("", ""), ("教师签名", ""), ("日　　期", "2026 年 12 月 28 日")]
+             ("", ""), ("教师签名", "__SIGN__"), ("日　　期", "2026.12.28")]
     for k, v in lines:
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(4)
         p.paragraph_format.space_after = Pt(4)
         r = p.add_run(f"{k}：" if k else "")
         _set_run_font(r, cn=CN_HEAD, size=12.5)
-        r2 = p.add_run(v if v else "　" * 30)
-        _set_run_font(r2, size=12.5)
+        if v == "__SIGN__":
+            p.add_run().add_picture(str(FIG / "teacher_sign.png"), height=Cm(1.15))
+        else:
+            r2 = p.add_run(v if v else "　" * 30)
+            _set_run_font(r2, size=12.5)
     set_header(doc.sections[0], "", page_number=False)
 
 
